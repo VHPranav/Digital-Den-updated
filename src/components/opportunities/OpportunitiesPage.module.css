@@ -1,0 +1,198 @@
+.heroImage {
+  object-fit: cover;
+  filter: brightness(.72) saturate(.76);
+}
+
+.ring { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: -1; }
+
+.heroShade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 50% at 18% 82%, rgb(11 11 12 / .82), transparent 70%),
+    linear-gradient(0deg, #0b0b0c 0%, rgb(11 11 12 / .6) 22%, transparent 48%),
+    linear-gradient(180deg, rgb(11 11 12 / .7) 0, transparent 120px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .heroImage {
+    animation: heroPush 22s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes heroPush {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+
+.status { display: inline-flex; align-items: center; gap: 12px; margin-top: 28px; padding: 9px 16px; border: 1px solid rgb(255 255 255 / .2); border-radius: 999px; color: rgb(255 255 255 / .85); font-size: 14px; }
+.status span { width: 7px; height: 7px; border-radius: 50%; background: #64dfd0; box-shadow: 0 0 12px #64dfd0; }
+
+.flow {
+  --node-size: 44px;
+  --flow-gap: clamp(20px, 2.5vw, 36px);
+  display: grid;
+  gap: var(--flow-gap);
+  margin-top: clamp(40px, 6vw, 76px);
+}
+
+.flowStep {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--node-size) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.flowStep:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset: var(--node-size) auto calc(-1 * var(--flow-gap)) calc(var(--node-size) / 2);
+  width: 1px;
+  background: rgb(216 180 254 / .28);
+}
+
+.flowNode {
+  display: grid;
+  place-items: center;
+  width: var(--node-size);
+  height: var(--node-size);
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: #d8b4fe;
+}
+
+.flowStep:last-child .flowNode { color: #64dfd0; }
+
+.flowText {
+  align-self: center;
+  max-width: 30ch;
+  color: rgb(255 255 255 / .88);
+  font-size: clamp(1.0625rem, 1.42vw, 1.25rem);
+  font-weight: 500;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+@media (min-width: 1024px) {
+  .flow { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .flowStep { display: block; }
+  .flowStep:not(:last-child)::after {
+    inset: calc(var(--node-size) / 2) calc(-1 * var(--flow-gap)) auto var(--node-size);
+    width: auto;
+    height: 1px;
+  }
+  .flowText { margin-top: 22px; }
+}
+
+.cta { padding: clamp(110px, 16vw, 180px) 24px; text-align: center; background: radial-gradient(ellipse at 50% 100%, rgb(115 60 199 / .14), transparent 62%); }
+
+:global(html):has(.interestDialog[open]) {
+  overflow: hidden;
+}
+
+.interestDialog {
+  position: fixed;
+  inset: 0;
+  width: min(calc(100% - 32px), 650px);
+  max-height: calc(100svh - 32px);
+  margin: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid rgb(216 180 254 / .28);
+  border-radius: 24px;
+  background: #141217;
+  color: #fff;
+  box-shadow: 0 24px 100px rgb(0 0 0 / .65);
+}
+
+.interestDialog::backdrop {
+  background: rgb(7 6 10 / .78);
+  backdrop-filter: blur(8px);
+}
+
+.interestPanel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(32px, 6vw, 56px) clamp(24px, 6vw, 56px);
+}
+
+.interestArtwork {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 100% 0%, rgb(125 76 184 / .32), transparent 56%),
+    repeating-radial-gradient(circle at 100% 0%, transparent 0 31px, rgb(216 180 254 / .14) 32px, transparent 33px 49px);
+  mask-image: linear-gradient(135deg, transparent 28%, #000 88%);
+}
+
+.interestClose {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / .18);
+  border-radius: 50%;
+  background: #19151f;
+  color: rgb(255 255 255 / .8);
+  cursor: pointer;
+  transition: background-color .2s, color .2s;
+}
+
+.interestClose:hover {
+  background: #2d2039;
+  color: #fff;
+}
+
+.interestDialog :is(a, button):focus-visible {
+  outline: 2px solid #64dfd0;
+  outline-offset: 4px;
+}
+
+.interestCopy {
+  position: relative;
+  max-width: 430px;
+  padding-top: 16px;
+}
+
+.interestCopy h2 { margin-top: 12px; }
+.interestSector {
+  color: #d8b4fe;
+  font-size: .6875rem;
+  font-weight: 600;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+}
+
+.interestCopy p {
+  max-width: 36ch;
+  margin: 16px 0 28px;
+  color: rgb(255 255 255 / .74);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.interestActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  color: rgb(255 255 255 / .64);
+  font-size: .8125rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .interestDialog[open] { animation: interestEnter .24s ease-out both; }
+}
+
+@keyframes interestEnter {
+  from { opacity: 0; transform: translateY(8px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}

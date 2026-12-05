@@ -55,7 +55,7 @@ export const serviceChapters: ServiceChapter[] = [
 export const defaultServicesContent = {
   hero: {
     title: 'Support built around what comes next',
-    body: 'From launching and growing a startup to finding the right partners or entering new markets, Digital Den provides tailored services for founders, companies and institutions.',
+    body: 'Digital Den combines business expertise, strategic connections and market access to help founders, companies and institutions build, grow, collaborate and expand.',
   },
   chapters: serviceChapters,
   glance: [

@@ -1,131 +1,104 @@
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, FlaskConical, MessagesSquare, Network, Repeat2, Route, X } from 'lucide-react';
 import PageShell from '@/components/site/PageShell';
 import SplitWords from '@/components/site/SplitWords';
-import JoinForm from '@/components/site/JoinForm';
-import { Container, Figure, Label, PrimaryButton, Section, SectionHeader, body, display, heading, lead } from '@/components/site/ui';
 import { FadeIn } from '@/components/FadeIn';
-import { BgVideo } from '@/components/site/editorial';
+import { Container, Figure, Label, PrimaryButton, Section, body, heading, lead } from '@/components/site/ui';
+import type { OpportunitiesContent } from '@/lib/opportunities';
+import { contact } from '@/lib/homeContent';
+import dynamic from 'next/dynamic';
+import { useRef, useSyncExternalStore } from 'react';
+import DotRoundtable from './DotRoundtable';
 
-// Content sourced from the Stitch "Opportunities" screen.
+// WebGL roundtable (client only); the 2D canvas version is the fallback when WebGL is unavailable
+const RoundtableScene = dynamic(() => import('./roundtable/RoundtableScene'), { ssr: false });
 
-const verticals = [
-  {
-    href: '/verticals/fintech',
-    title: 'FinTech',
-    body: 'Revolutionizing digital payments, regulatory technology, and decentralized finance solutions for the Balkan market.',
-    image: '/images/verticals/fintech.jpg',
-  },
-  {
-    href: '/verticals/hospitality',
-    title: 'Hospitality Tech',
-    body: 'Enhancing the Mediterranean tourism experience through smart booking, guest management, and sustainable travel tech.',
-    image: '/images/verticals/hospitality.jpg',
-  },
-  {
-    href: '/verticals/healthtech',
-    title: 'HealthTech',
-    body: 'Advancing telemedicine, health monitoring, and data-driven wellness platforms for modern regional care.',
-    image: '/images/verticals/healthtech.jpg',
-  },
+const noop = () => () => {};
+let webglSupport: boolean | undefined;
+const hasWebgl = () => {
+  if (webglSupport === undefined) {
+    try { const c = document.createElement('canvas'); webglSupport = Boolean(c.getContext('webgl2') || c.getContext('webgl')); } catch { webglSupport = false; }
+  }
+  return webglSupport;
+};
+
+function HeroArtwork({ sector, className }: { sector: string; className: string }) {
+  // null on the server; WebGL support is read once on the client
+  const webgl = useSyncExternalStore(noop, hasWebgl, () => null);
+  if (webgl === null) return null;
+  return webgl ? <RoundtableScene sector={sector} className={className} /> : <DotRoundtable sector={sector} className={className} />;
+}
+import styles from './OpportunitiesPage.module.css';
+
+const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+
+const outcomes = [
+  { text: 'Structured dialogue around real market needs', icon: MessagesSquare },
+  { text: 'Direct exchange between industry stakeholders and relevant startups', icon: Network },
+  { text: 'Opportunities to identify and test potential solutions', icon: FlaskConical },
+  { text: 'Pathways for pilots, introductions and follow-up collaboration', icon: Route },
+  { text: 'Ongoing matchmaking beyond the event itself', icon: Repeat2 },
 ];
 
-const reasons = [
-  { title: 'Industry Leaders', body: 'Direct access to C-suite executives at top regional firms.' },
-  { title: 'Matchmaking', body: 'Algorithmic pairings based on shared strategic roadmaps.' },
-  { title: 'Pilot Projects', body: 'Rapid testing grounds for new tech within partner ecosystems.' },
-  { title: 'Strategic Partnerships', body: 'Long-term alignment for market expansion and co-creation.' },
-  { title: 'Investor Visibility', body: "Curated presentations to the region's most active VCs." },
-];
+export default function OpportunitiesPage({ content }: { content: OpportunitiesContent }) {
+  const interestDialog = useRef<HTMLDialogElement>(null);
+  const interestTrigger = useRef<HTMLDivElement>(null);
+  const { hero, verticals, testimonials, cta } = content;
+  const { sector, title, supportingCopy, status, date, time, location, ctaLabel, ctaLink } = hero;
+  const eventDate = date ? new Date(date) : null;
+  const dateLabel = eventDate && Number.isFinite(eventDate.getTime()) ? dateFormat.format(eventDate) : null;
+  const subject = encodeURIComponent(`Roundtable interest: ${sector}`);
+  const emailHref = `mailto:${contact.email}?subject=${subject}`;
 
-const testimonials = [
-  {
-    quote:
-      "Digital Den didn't just give us a platform; they opened doors to the ministries and banks we had been trying to reach for months. The matchmaking is incredibly precise.",
-    name: 'Marko J.',
-    role: 'Founder, PayGrid Balkans',
-  },
-  {
-    quote:
-      'As institutional partners, we found the quality of startups vetted by Digital Den to be unparalleled. The HealthTech pilot we launched last autumn is now scaling nationally.',
-    name: 'Elena R.',
-    role: 'Director, Regional Health Board',
-  },
-];
-
-export default function OpportunitiesPage() {
   return (
-    <PageShell>
-      {(openAction) => (
+    <PageShell minimalFooter>
+      {() => (
         <>
-          {/* ─── FEATURED OPPORTUNITY ─── */}
-          <Container className="pt-44 lg:pt-56 pb-24 lg:pb-32">
-            <div id="fintech" className="scroll-mt-32">
-              <FadeIn animation="fadeIn">
-                <Label>Featured Opportunity · Podgorica, Montenegro</Label>
-              </FadeIn>
-              <h1 className={`dd-h1 mt-10 max-w-5xl ${display}`}>
-                  <SplitWords>
-                    FinTech Innovation Loop <span className="gradient-text">Montenegro</span>
-                  </SplitWords>
-                </h1>
-              <div className="mt-16 grid grid-cols-1 lg:grid-cols-12 gap-12">
-                <FadeIn animation="slideUp" delay={0.25} className="lg:col-span-5">
-                  <p className={lead}>
-                    An exclusive matchmaking event bridging the gap between traditional banking institutions and
-                    high-growth fintech startups in the Western Balkans. Secure your seat at the core of regional
-                    finance evolution.
-                  </p>
-                </FadeIn>
-                <FadeIn animation="slideUp" delay={0.35} className="lg:col-span-5 lg:col-start-8">
-                  <dl className="border-t border-white/[0.12]">
-                    {[
-                      ['Date', '23 June 2026'],
-                      ['Tracks', 'Payments, Web3, AML'],
-                      ['Location', 'Podgorica, Montenegro'],
-                    ].map(([k, v]) => (
-                      <div key={k} className="flex items-baseline justify-between gap-6 border-b border-white/[0.12] py-5">
-                        <dt className="text-xs uppercase tracking-[0.22em] text-white/40">{k}</dt>
-                        <dd className="text-right font-medium">{v}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <div className="mt-10">
-                    <PrimaryButton onClick={openAction}>Express Interest</PrimaryButton>
-                  </div>
-                </FadeIn>
-              </div>
-            </div>
-          </Container>
+          {/* ─── HERO: next sector focus (CMS) ─── */}
+          <section aria-labelledby="opportunities-title" className="relative isolate flex min-h-svh items-end overflow-hidden" data-noreveal>
+            <HeroArtwork sector={sector} className={styles.ring} />
+            <div aria-hidden="true" className={styles.heroShade} />
+            <Container className="relative pt-36 pb-16 sm:pb-20 lg:pb-24">
+              <Label className="text-white/80">{sector.toUpperCase()}</Label>
+              <h1 id="opportunities-title" data-plain className="dd-h1 mt-6 max-w-5xl text-balance font-medium">
+                <SplitWords>{title}</SplitWords>
+              </h1>
+              {supportingCopy && <p className="mt-6 max-w-2xl text-lg text-white/85">{supportingCopy}</p>}
+              <p className={styles.status}><span aria-hidden="true" />{status}</p>
+              {(dateLabel || time || location) && (
+                <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/80">
+                  {dateLabel && <li><time dateTime={date}>{dateLabel}</time></li>}
+                  {time && <li>{time}</li>}
+                  {location && <li>{location}</li>}
+                </ul>
+              )}
+              {ctaLabel && ctaLink && (
+                <div className="mt-8"><PrimaryButton href={ctaLink}>{ctaLabel}</PrimaryButton></div>
+              )}
+            </Container>
+          </section>
 
-          <FadeIn animation="fadeIn" duration={1.4}>
-            <div data-img-reveal className="relative aspect-[16/10] w-full overflow-hidden sm:aspect-[21/9]">
-              <BgVideo src="/videos/opportunities-featured.mp4" poster="/images/opportunities/featured-poster.jpg" />
-            </div>
-          </FadeIn>
-
-          {/* ─── PRIORITY VERTICALS ─── */}
+          {/* ─── THREE PRIORITY VERTICALS ─── */}
           <Section bordered={false}>
             <Container>
-              <SectionHeader
-                index="01"
-                label="Focus Sectors"
-                title="Priority Verticals"
-                intro="Strategic sectors where we accelerate high-impact innovation."
-              />
-              <div className="mt-24 grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-20">
-                {verticals.map(({ href, title, body: text, image }, i) => (
-                  <FadeIn key={title} animation="slideUp" delay={i * 0.1}>
-                    <Link href={href} className="group block">
-                      <Figure src={image} alt={title} sizes="(max-width: 768px) 100vw, 400px" className="aspect-[3/4]" />
-                      <div className="mt-8 flex items-center justify-between border-b border-white/[0.12] pb-5">
-                        <h3 className="dd-h3 transition-colors group-hover:text-purple-200 font-semibold">{title}</h3>
-                        <ArrowUpRight className="h-5 w-5 text-white/40 transition-all duration-300 group-hover:text-white group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end lg:gap-10">
+                <h2 className={`${heading} lg:col-span-7`}><SplitWords>Priority Verticals</SplitWords></h2>
+                <p className={`${lead} lg:col-span-4 lg:col-start-9`}>
+                  Strategic sectors where we accelerate high-impact innovation.
+                </p>
+              </div>
+              <div className="mt-24 grid grid-cols-1 gap-x-10 gap-y-20 md:grid-cols-3">
+                {verticals.map(({ key, title: name, description, image: src }, i) => (
+                  <FadeIn key={key} animation="slideUp" delay={i * 0.1}>
+                    <Link id={key} href={`/verticals/${key}`} className="group block scroll-mt-32">
+                      <Figure src={src} alt="" sizes="(max-width: 767px) 100vw, 400px" className="aspect-[3/4]" />
+                      <div className="mt-8 flex items-center justify-between gap-3 border-b border-white/[0.12] pb-5">
+                        <h3 className="dd-h3 font-semibold transition-colors group-hover:text-purple-200 group-focus-visible:text-purple-200">{name}</h3>
+                        <ArrowUpRight aria-hidden="true" className="h-5 w-5 shrink-0 text-white/40 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white group-focus-visible:text-white" />
                       </div>
-                      <p className={`mt-5 ${body}`}>{text}</p>
+                      <p className={`mt-5 ${body}`}>{description}</p>
                     </Link>
                   </FadeIn>
                 ))}
@@ -133,50 +106,35 @@ export default function OpportunitiesPage() {
             </Container>
           </Section>
 
-          {/* ─── WHY JOIN ─── */}
-          <Section>
-            <Container className="grid grid-cols-1 lg:grid-cols-12 gap-16">
-              <div className="lg:col-span-5">
-                <div className="lg:sticky lg:top-40">
-                  <Label index="02">The Advantage</Label>
-                  <h2 className={`mt-8 ${heading}`}><SplitWords>Why Join Digital Den?</SplitWords></h2>
-                  <p className={`mt-8 max-w-md ${lead}`}>
-                    We provide the architectural foundation for long-term strategic success through direct access and
-                    visibility.
-                  </p>
-                </div>
-              </div>
-              <ol className="lg:col-span-6 lg:col-start-7">
-                {reasons.map(({ title, body: text }, i) => (
-                  <FadeIn key={title} as="li" animation="fadeIn" delay={i * 0.05}>
-                    <div className="grid grid-cols-[3rem_1fr] gap-6 border-t border-white/[0.12] py-10">
-                      <span className="pt-2 text-sm tabular-nums text-white/30">{String(i + 1).padStart(2, '0')}</span>
-                      <div>
-                        <h3 className="dd-h3 font-semibold">{title}</h3>
-                        <p className={`mt-3 ${body}`}>{text}</p>
-                      </div>
-                    </div>
-                  </FadeIn>
+          {/* ─── WHAT THE ROUNDTABLES CREATE ─── */}
+          <Section id="roundtable-value" bordered={false}>
+            <Container>
+              <h2 className={`max-w-3xl text-balance ${heading}`}><SplitWords>What the roundtables create</SplitWords></h2>
+              <ol role="list" className={styles.flow}>
+                {outcomes.map(({ text, icon: Icon }) => (
+                  <li key={text} className={styles.flowStep}>
+                    <span className={styles.flowNode} aria-hidden="true"><Icon size={21} strokeWidth={1.55} /></span>
+                    <p className={styles.flowText}>{text}</p>
+                  </li>
                 ))}
               </ol>
             </Container>
           </Section>
 
-          {/* ─── COMMUNITY PROOF ─── */}
-          <Section>
+          {/* ─── PARTNER VOICE (CMS) ─── */}
+          <Section bordered={false}>
             <Container>
-              <Label index="03">Community Proof</Label>
-              <div className="mt-20 space-y-28">
+              <div className="space-y-28">
                 {testimonials.map(({ quote, name, role }, i) => (
-                  <FadeIn key={name} animation="blurInUp" duration={1}>
+                  <FadeIn key={`${name}-${i}`} animation="blurInUp" duration={1}>
                     <figure className={`max-w-4xl ${i % 2 === 1 ? 'lg:ml-auto' : ''}`}>
-                      <blockquote className="text-2xl sm:text-4xl font-medium leading-[1.3] tracking-[-0.025em] text-white/85">
+                      <blockquote className="text-2xl font-medium leading-[1.3] tracking-[-0.025em] text-white/85 sm:text-4xl">
                         &ldquo;{quote}&rdquo;
                       </blockquote>
                       <figcaption className="mt-10 flex items-center gap-4 text-sm">
                         <span className="h-px w-10 bg-purple-400/70" />
                         <span className="font-medium">{name}</span>
-                        <span className="text-white/40">{role}</span>
+                        {role && <span className="text-white/40">{role}</span>}
                       </figcaption>
                     </figure>
                   </FadeIn>
@@ -185,41 +143,52 @@ export default function OpportunitiesPage() {
             </Container>
           </Section>
 
-          {/* ─── JOIN THE NETWORK ─── */}
-          <Section id="join">
-            <Container className="grid grid-cols-1 lg:grid-cols-12 gap-16">
-              <div className="lg:col-span-4">
-                <Label index="04">Apply</Label>
-                <h2 className={`mt-8 ${heading}`}>
-                  <SplitWords>
-                    Join the <span className="gradient-text">Network</span>
-                  </SplitWords>
-                </h2>
-                <p className={`mt-8 ${lead}`}>Complete the brief below to be considered for our next matchmaking cycle.</p>
+          {/* ─── FINAL CTA (CMS label/link) ─── */}
+          <section className={styles.cta} aria-labelledby="opportunities-cta">
+            <h2 id="opportunities-cta" className="dd-h2 font-semibold"><SplitWords>{cta.heading}</SplitWords></h2>
+            <div ref={interestTrigger} className="mt-10">
+              {cta.link
+                ? <PrimaryButton href={cta.link}>{cta.label}</PrimaryButton>
+                : <PrimaryButton onClick={() => interestDialog.current?.showModal()}>{cta.label}</PrimaryButton>}
+            </div>
+          </section>
+          {!cta.link && (
+            <dialog
+              ref={interestDialog}
+              className={styles.interestDialog}
+              aria-labelledby="interest-title"
+              aria-describedby="interest-description"
+              data-lenis-prevent
+              data-noreveal
+              onClose={() => interestTrigger.current?.querySelector('button')?.focus({ preventScroll: true })}
+              onClick={(event) => {
+                if (event.target === event.currentTarget) event.currentTarget.close();
+              }}
+            >
+              <div className={styles.interestPanel}>
+                <div className={styles.interestArtwork} aria-hidden="true" />
+                <button
+                  type="button"
+                  className={styles.interestClose}
+                  aria-label="Close register interest overlay"
+                  onClick={() => interestDialog.current?.close()}
+                >
+                  <X size={18} aria-hidden="true" />
+                </button>
+                <div className={styles.interestCopy}>
+                  <div className={styles.interestSector}>{sector}</div>
+                  <h2 id="interest-title" data-plain className="dd-h2 font-medium">Register interest</h2>
+                  <p id="interest-description">
+                    Tell us which market challenges or potential collaborations you’d like to explore at the roundtable.
+                  </p>
+                  <div className={styles.interestActions}>
+                    <PrimaryButton href={emailHref}>Email the team</PrimaryButton>
+                    <span>{contact.email}</span>
+                  </div>
+                </div>
               </div>
-              <div className="lg:col-span-7 lg:col-start-6 lg:pt-4">
-                <JoinForm
-                  fields={[
-                    { type: 'text', name: 'name', label: 'Full Name' },
-                    { type: 'email', name: 'email', label: 'Email Address' },
-                    {
-                      type: 'select',
-                      name: 'role',
-                      label: 'Your Role',
-                      options: ['Startup Founder', 'Corporate Executive', 'Angel/VC Investor', 'Institutional Partner'],
-                    },
-                    {
-                      type: 'select',
-                      name: 'vertical',
-                      label: 'Vertical Interest',
-                      options: ['FinTech', 'Hospitality Tech', 'HealthTech', 'GreenTech'],
-                    },
-                    { type: 'textarea', name: 'looking-for', label: 'What are you looking for?' },
-                  ]}
-                />
-              </div>
-            </Container>
-          </Section>
+            </dialog>
+          )}
         </>
       )}
     </PageShell>

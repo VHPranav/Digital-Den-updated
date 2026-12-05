@@ -27,9 +27,10 @@
   padding: clamp(260px, 55svh, 520px) clamp(24px, 5vw, 88px) clamp(44px, 9svh, 96px);
 }
 .heroIntro { width: min(100%, 600px); }
-.heroAside { width: min(100%, 440px); }
+.heroFollow { display: grid; justify-items: center; gap: 32px; padding: clamp(88px, 14svh, 150px) 24px clamp(40px, 8svh, 80px); text-align: center; background: #0b0b0c; }
+.heroFollowBody { max-width: 46ch; color: rgb(255 255 255 / .86); font-size: clamp(1.25rem, 1.9vw, 1.7rem); line-height: 1.5; text-wrap: balance; }
+.heroFollow .heroActions { justify-content: center; margin-top: 0; }
 .heroIntro h1 { font-size: clamp(2.5rem, 4vw, 4.75rem); text-wrap: balance; }
-.heroBody { margin-top: 0; max-width: 43ch; color: rgb(255 255 255 / .8); font-size: 17px; line-height: 1.65; }
 .heroActions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 26px; margin-top: 28px; }
 .hero::after {
   content: '';
@@ -42,7 +43,6 @@
 [data-cinematic] .heroInner { padding-top: 0; }
 [data-cinematic] .hero[data-ready='false'] .heroIntro { opacity: 0; }
 [data-cinematic] .hero[data-ready='true'] .heroIntro { animation: openingBeat .85s .6s both; }
-[data-cinematic] .hero[data-ready='true'] .heroAside { animation-delay: .8s; }
 @keyframes openingBeat {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }

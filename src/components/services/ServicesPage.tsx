@@ -59,18 +59,10 @@ function OpeningTitles({ content, ready }: { content: ServicesPageContent; ready
         <DotBoard words={openingWords} className={styles.dotCanvas} />
       </div>
       <div className={styles.heroInner}>
-        {/* Headline bottom-left; supporting copy and actions bottom-right */}
         <div className={styles.heroIntro}>
           <h1 id="services-title" data-plain className="dd-h1 font-medium">
             <SplitWords>{content.hero.title}</SplitWords>
           </h1>
-        </div>
-        <div className={`${styles.heroIntro} ${styles.heroAside}`}>
-          <p className={styles.heroBody}>{content.hero.body}</p>
-          <div className={styles.heroActions}>
-            <TalkLink />
-            <a href="#services-overview" className={styles.exploreLink}>Explore Services <ArrowDown size={17} aria-hidden="true" /></a>
-          </div>
         </div>
       </div>
     </section>
@@ -352,6 +344,13 @@ function CinematicServices({ content, ready }: { content: ServicesPageContent; r
   return (
     <div ref={root} className={styles.cinematic}>
       <OpeningTitles content={content} ready={ready} />
+      <section className={styles.heroFollow} aria-label="About our services" data-noreveal>
+        <p className={styles.heroFollowBody}>Digital Den combines business expertise, strategic connections and market access to help founders, companies and institutions build, grow, collaborate and expand.</p>
+        <div className={styles.heroActions}>
+          <TalkLink />
+          <a href="#services-overview" className={styles.exploreLink}>Explore Services <ArrowDown size={17} aria-hidden="true" /></a>
+        </div>
+      </section>
       <div className={styles.programsClarification} data-noreveal>
         <p data-services-statement>
           <StatementWords text="Our programs follow a" />{' '}
