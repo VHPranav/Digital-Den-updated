@@ -61,7 +61,7 @@ export default function OpportunitiesPage({ content }: { content: OpportunitiesC
             <HeroArtwork sector={sector} className={styles.ring} />
             <div aria-hidden="true" className={styles.heroShade} />
             <Container className="relative pt-36 pb-16 sm:pb-20 lg:pb-24">
-              <Label className="text-white/80">{sector.toUpperCase()}</Label>
+              <Label className={styles.heroEyebrow}>UPCOMING</Label>
               <h1 id="opportunities-title" data-plain className="dd-h1 mt-6 max-w-5xl text-balance font-medium">
                 <SplitWords>{title}</SplitWords>
               </h1>

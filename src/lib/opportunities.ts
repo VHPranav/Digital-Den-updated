@@ -13,7 +13,8 @@ export type OpportunitiesHero = {
 
 export const fallbackOpportunitiesHero: OpportunitiesHero = {
   sector: 'Hospitality Tech',
-  title: 'Bringing hospitality challenges and innovation solutions to the same table',
+  title: 'Hospitality Tech Innovation Network',
+  supportingCopy: 'Bringing hospitality challenges and innovation solutions to the same table',
   image: '/images/verticals/hospitality.jpg',
   status: 'More details soon',
 };

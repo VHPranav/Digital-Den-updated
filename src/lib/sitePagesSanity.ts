@@ -1,3 +1,4 @@
+import { eventArchive, type ArchiveEvent } from '@/lib/eventArchive';
 import { impactSlides as defaultImpact, platformClosing as defaultClosing, platformHero as defaultPlatformHero, platformTransition as defaultTransition, missionVision as defaultMissionVision, operationalTeam as defaultOps, founders as defaultFounders } from '@/lib/platformContent';
 import { programsCopy as defaultProgramsCopy } from '@/lib/programsContent';
 import { contact as defaultContact, legal as defaultLegal } from '@/lib/homeContent';
@@ -144,4 +145,63 @@ export type ProgramsPageCopy = typeof defaultProgramsCopy;
 export async function getProgramsPageCopy() {
   const record = await query<Partial<ProgramsPageCopy>>(`*[_type == "programsPage" && _id == "programsPage"][0]{"hero":{"line1":heroLine1,"line2":heroLine2,"body":heroBody,"video":heroVideo,"poster":heroPoster.asset->url},"globalReach":{"label":reachLabel,"title":reachTitle,"video":reachVideo,"poster":reachPoster.asset->url,figures,"body":reachBody},"closing":{"label":closingLabel,"title":closingTitle,"body":closingBody}}`, defaultProgramsCopy);
   return {...defaultProgramsCopy, ...record, hero: {...defaultProgramsCopy.hero, ...record.hero, poster: record.hero?.poster || defaultProgramsCopy.hero.poster}, globalReach: {...defaultProgramsCopy.globalReach, ...record.globalReach, poster: record.globalReach?.poster || defaultProgramsCopy.globalReach.poster, figures: record.globalReach?.figures?.length ? record.globalReach.figures : defaultProgramsCopy.globalReach.figures}, closing: {...defaultProgramsCopy.closing, ...record.closing}};
+}
+
+export type FeaturedEvent = {
+  title: string;
+  description?: string;
+  date?: string;
+  location?: string;
+  eventType?: string;
+  image?: string;
+  imageAlt?: string;
+  video?: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
+};
+
+export async function getFeaturedEvent(): Promise<FeaturedEvent | null> {
+  const fields = 'title, description, date, location, eventType, "image": image.asset->url, "imageAlt": image.alt, "video": video.asset->url, ctaLabel, ctaUrl';
+  const settings = await query<{ manual?: FeaturedEvent; selected?: FeaturedEvent } | null>(
+    `*[_type == "eventsPage" && _id == "eventsPage" && featuredEnabled == true][0]{
+      "manual": featured{${fields}},
+      "selected": *[_type == "archiveEvent" && status == "featured" && defined(title)]
+        | order(coalesce(order, 999) asc, date desc, _id asc)[0]{${fields}}
+    }`,
+    null,
+  );
+  const event = settings?.manual?.title?.trim() ? settings.manual : settings?.selected;
+  if (!event?.title?.trim()) return null;
+  const ctaUrl = event.ctaUrl?.trim();
+  return { ...event, title: event.title.trim(), ctaUrl: ctaUrl?.startsWith('https://') ? ctaUrl : undefined };
+}
+
+export async function getEventArchive(): Promise<ArchiveEvent[]> {
+  const content = await query<{ managed: boolean; events: ArchiveEvent[] } | null>(
+    `{
+      "managed": *[_type == "eventsPage" && _id == "eventsPage"][0].archiveManaged == true,
+      "events": *[_type == "archiveEvent" && status == "past" && defined(slug.current) && defined(image.asset->url)]
+        | order(coalesce(order, 999) asc, date desc, _id asc){
+          "slug": slug.current, title, date, location, "type": eventType, description, recap, partners,
+          "image": image.asset->url, "imageAlt": image.alt, "video": video.asset->url,
+          sections, "gallery": gallery[defined(asset->url)]{"src": asset->url, alt},
+          "url": ctaUrl, ctaLabel
+        }
+    }`,
+    null,
+  );
+  if (!content?.managed) return eventArchive;
+
+  const unique = new Set<string>();
+  return content.events.flatMap((event) => {
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(event.slug) || unique.has(event.slug) ||
+        !event.title?.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(event.date) ||
+        !Number.isFinite(Date.parse(event.date))) return [];
+    unique.add(event.slug);
+    return [{
+      ...event,
+      sections: event.sections ?? [],
+      url: event.url?.startsWith('https://') ? event.url : undefined,
+    }];
+  });
 }

@@ -19,6 +19,16 @@ const smooth = (t: number) => {
   return p * p * (3 - 2 * p);
 };
 
+const themes: Record<string, string[]> = {
+  'Hospitality Tech': ['OPERATIONS', 'EFFICIENCY', 'SERVICE|INNOVATION', 'GROWTH'],
+  FinTech: ['PAYMENTS', 'FINANCIAL|DATA', 'PILOTS', 'NEW|MODELS', 'COLLABORATION'],
+  HealthTech: ['CARE|DELIVERY', 'DIGITAL|HEALTH', 'MEDTECH', 'EMERGING|NEEDS', 'SOLUTIONS'],
+};
+
+export function tabletopWords(sector: string) {
+  return ['MATCHMAKING', ...(themes[sector] ?? themes['Hospitality Tech'])];
+}
+
 export type V3 = [number, number, number];
 export const rand = (seed: number) => { const v = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 

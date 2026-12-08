@@ -6,7 +6,7 @@ import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import {
   CHAIRS, CHAIR_R, MASK, SEAT_Y, buildPerson, buildStatic, createPersonMove, posePerson, rand,
-  samplePersonMove, sampleWord, seatedPerson, type Cloud, type Person,
+  samplePersonMove, sampleWord, seatedPerson, tabletopWords, type Cloud, type Person,
 } from './geometry';
 
 // Opportunities hero, WebGL: a roundtable, ten chairs and four people sculpted from ~100k lit dots.
@@ -14,11 +14,6 @@ import {
 // walks around the table and takes the empty seat beside the person they are matched with.
 // The featured sector's themes shimmer across the tabletop, always facing the camera.
 
-const themes: Record<string, string[]> = {
-  'Hospitality Tech': ['GUEST|EXPERIENCE', 'OPERATIONS', 'EFFICIENCY', 'SERVICE|INNOVATION', 'GROWTH'],
-  FinTech: ['PAYMENTS', 'FINANCIAL|DATA', 'PILOTS', 'NEW|MODELS', 'COLLABORATION'],
-  HealthTech: ['CARE|DELIVERY', 'DIGITAL|HEALTH', 'MEDTECH', 'EMERGING|NEEDS', 'SOLUTIONS'],
-};
 const WORD_MS = 3200, MATCH_MS = 6500;
 const SEATED_AT = [0, 3, 5, 8];
 const PEOPLE_COLOUR: [number, number, number] = [.8, .78, .88];
@@ -283,7 +278,7 @@ function Scene({ sector, mobile, still }: { sector: string; mobile: boolean; sti
 
   useEffect(() => {
     let live = true;
-    const words = themes[sector] ?? themes['Hospitality Tech'];
+    const words = tabletopWords(sector);
     document.fonts.ready.then(() => {
       if (!live) return;
       const font = getComputedStyle(document.body).fontFamily || 'sans-serif';

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import {
   CHAIRS, CHAIR_R, FLOOR_Y, SEAT_Y, buildPerson, createPersonMove, posePerson,
-  samplePersonMove, seatedPerson, type Person,
+  samplePersonMove, seatedPerson, tabletopWords, type Person,
 } from './roundtable/geometry';
 
 // Opportunities hero artwork: a 3D roundtable with chairs, sculpted entirely from dots (the Services
@@ -21,11 +21,6 @@ type Rgb = [number, number, number];
 const WORD_MS = 2600;
 const MATCH_MS = 6000;
 
-const themes: Record<string, string[]> = {
-  'Hospitality Tech': ['GUEST|EXPERIENCE', 'OPERATIONS', 'EFFICIENCY', 'SERVICE|INNOVATION', 'GROWTH'],
-  FinTech: ['PAYMENTS', 'FINANCIAL|DATA', 'PILOTS', 'NEW|MODELS', 'COLLABORATION'],
-  HealthTech: ['CARE|DELIVERY', 'DIGITAL|HEALTH', 'MEDTECH', 'EMERGING|NEEDS', 'SOLUTIONS'],
-};
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const ease = (t: number) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
@@ -96,7 +91,7 @@ export default function DotRoundtable({ sector, className = '' }: { sector: stri
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const words = themes[sector] ?? themes['Hospitality Tech'];
+    const words = tabletopWords(sector);
 
     let w = 0, h = 0, ratio = 1, mobile = false;
     let cloud: Cloud | null = null;
