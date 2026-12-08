@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import PageShell from '@/components/site/PageShell';
 import { Container } from '@/components/site/ui';
 import type { ArchiveEvent } from '@/lib/eventArchive';
+import { EventMarquee } from './motion';
 
 const formatDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
 
@@ -72,12 +73,33 @@ export default function EventRecapPage({ event, related }: { event: ArchiveEvent
           </article>
 
           {related.length > 0 && <section aria-labelledby="more-events" className="pt-12">
-            <h2 id="more-events" className="dd-h3 font-medium">More event recaps</h2>
-            <div className="mt-7 grid gap-5 sm:grid-cols-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-4">
+              <h2 id="more-events" className="dd-h3 font-medium">More from Digital Den Events</h2>
+              <Link href="/events#event-archive" className="inline-flex items-center gap-2 text-sm text-purple-200">
+                Explore the archive <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+            <div aria-hidden="true" className="my-8 motion-reduce:hidden">
+              <EventMarquee className="text-[clamp(2.5rem,6vw,5rem)] font-light leading-tight tracking-[-.04em] text-purple-200/80">
+                {related.map((item) => (
+                  <span key={item.slug} className="inline-flex items-center">
+                    {item.title}<span className="mx-[.4em] size-[.12em] rounded-full bg-purple-300" />
+                  </span>
+                ))}
+              </EventMarquee>
+            </div>
+            <div className="mt-7 grid gap-8 sm:grid-cols-2">
               {related.map((item) => (
-                <Link key={item.slug} href={`/events/${item.slug}`} className="group flex items-center justify-between gap-4 rounded-xl border border-purple-300/20 bg-purple-400/[.04] px-5 py-5 transition-colors hover:border-purple-300/50">
-                  <span>{item.title}</span>
-                  <ArrowUpRight size={18} className="shrink-0 text-purple-200" aria-hidden="true" />
+                <Link key={item.slug} href={`/events/${item.slug}`} className="group block">
+                  <div className="relative aspect-[16/10] overflow-hidden bg-[#141217]">
+                    <Image src={item.image} alt={item.imageAlt || ''} fill sizes="(max-width: 639px) 100vw, 560px" className={`${item.imageFit === 'contain' ? 'object-contain' : 'object-cover'} motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-[1.025]`} />
+                  </div>
+                  <p className="mt-5 text-xs uppercase tracking-[.18em] text-purple-200">{item.type}</p>
+                  <div className="mt-2 flex items-start justify-between gap-4">
+                    <h3 className="text-xl font-medium leading-snug">{item.title}</h3>
+                    <ArrowUpRight size={18} className="mt-1 shrink-0 text-purple-200" aria-hidden="true" />
+                  </div>
+                  <time dateTime={item.date} className="mt-2 block text-sm text-white/65">{formatDate.format(new Date(item.date))}</time>
                 </Link>
               ))}
             </div>

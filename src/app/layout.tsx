@@ -27,6 +27,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${plusJakarta.className} ${plusJakarta.variable} h-full antialiased`}
     >
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `history.scrollRestoration = "manual";
+if (performance.getEntriesByType("navigation")[0]?.type === "reload") {
+  if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
+  window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+}`,
+          }}
+        />
         <link
           rel="preload"
           href="/models/emblem-opt.glb"

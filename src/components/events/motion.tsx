@@ -118,6 +118,78 @@ export function ScrubText({ parts, className = '', minOpacity = .16 }: { parts: 
   );
 }
 
+/** Repeats a measured row seamlessly; scroll velocity temporarily increases its speed. */
+export function EventMarquee({ children, direction = 1, className = '' }: {
+  children: React.ReactNode;
+  direction?: 1 | -1;
+  className?: string;
+}) {
+  const viewport = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const row = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = viewport.current, strip = track.current, content = row.current;
+    if (!el || !strip || !content) return;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0, width = 0, offset = 0, speed = 42, boost = 0;
+    let previousTime = 0, previousScroll = window.scrollY, scrollTime = performance.now();
+    let visible = false;
+    const measure = () => { width = content.getBoundingClientRect().width; };
+    const resize = new ResizeObserver(measure);
+    resize.observe(content);
+    measure();
+
+    const onScroll = () => {
+      const now = performance.now();
+      const elapsed = Math.max(16, now - scrollTime);
+      boost = Math.min(230, Math.abs(window.scrollY - previousScroll) / elapsed * 90);
+      previousScroll = window.scrollY;
+      scrollTime = now;
+    };
+    const tick = (now: number) => {
+      const dt = Math.min(.05, (now - (previousTime || now)) / 1000);
+      previousTime = now;
+      boost *= Math.exp(-dt * 3.5);
+      speed += (42 + boost - speed) * (1 - Math.exp(-dt * 6));
+      if (width > 0) {
+        offset = (offset + speed * dt) % width;
+        const x = direction === 1 ? -offset : offset - width;
+        strip.style.transform = `translate3d(${x}px,0,0)`;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    const sync = () => {
+      cancelAnimationFrame(frame);
+      previousTime = 0;
+      if (visible && !document.hidden && !motion.matches) frame = requestAnimationFrame(tick);
+      if (motion.matches) strip.style.transform = '';
+    };
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
+    observer.observe(el);
+    motion.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      observer.disconnect();
+      motion.removeEventListener('change', sync);
+      document.removeEventListener('visibilitychange', sync);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [direction]);
+
+  return (
+    <div ref={viewport} className={`overflow-hidden ${className}`}>
+      <div ref={track} className="flex w-max motion-safe:will-change-transform">
+        <div ref={row} className="flex shrink-0 whitespace-nowrap">{children}</div>
+        <div aria-hidden="true" className="flex shrink-0 whitespace-nowrap">{children}</div>
+      </div>
+    </div>
+  );
+}
+
 /** Oversized marquee line whose x-position is driven by scroll. */
 export function ScrollMarquee({
   children,
@@ -148,13 +220,16 @@ export function ClipImage({
   className = '',
   sizes = '100vw',
   video,
+  revealFrom = 'bottom',
 }: {
   src: string;
   alt: string;
   className?: string;
   sizes?: string;
   video?: string;
+  revealFrom?: 'top' | 'bottom';
 }) {
+  const hiddenClip = revealFrom === 'top' ? 'inset(0% 0% 100% 0%)' : 'inset(100% 0% 0% 0%)';
   const ref = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
 
@@ -187,7 +262,7 @@ export function ClipImage({
       ref={ref}
       className={`group relative overflow-hidden ${className}`}
       style={{
-        clipPath: shown ? 'inset(0% 0% 0% 0%)' : 'inset(100% 0% 0% 0%)',
+        clipPath: shown ? 'inset(0% 0% 0% 0%)' : hiddenClip,
         transition: `clip-path 1.4s ${EASE}`,
       }}
     >

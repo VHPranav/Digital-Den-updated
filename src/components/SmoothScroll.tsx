@@ -1,9 +1,17 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+
+const ImmediateScrollContext = createContext((top: number) => {
+  window.scrollTo({ top, behavior: "instant" });
+});
+
+export function useImmediateScroll() {
+  return useContext(ImmediateScrollContext);
+}
 
 /**
  * Bridges Lenis' RAF-driven smooth scroll with GSAP's ScrollTrigger so
@@ -15,6 +23,16 @@ import { gsap, ScrollTrigger } from "@/lib/gsap";
 export default function SmoothScroll({ children }: { children: React.ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
   const pathname = usePathname();
+  const scrollImmediately = useCallback((top: number) => {
+    const lenis = lenisRef.current;
+    if (!lenis) {
+      window.scrollTo({ top, behavior: "instant" });
+      return;
+    }
+
+    lenis.resize();
+    lenis.scrollTo(top, { immediate: true, force: true });
+  }, []);
 
   useEffect(() => {
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
@@ -55,5 +73,9 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     lenis?.scrollTo(0, { immediate: true, force: true });
   }, [pathname]);
 
-  return <>{children}</>;
+  return (
+    <ImmediateScrollContext.Provider value={scrollImmediately}>
+      {children}
+    </ImmediateScrollContext.Provider>
+  );
 }

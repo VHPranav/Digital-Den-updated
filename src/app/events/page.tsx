@@ -5,7 +5,7 @@ import { getEventArchive, getFeaturedEvent } from '@/lib/sitePagesSanity';
 export const metadata: Metadata = {
   title: 'Events | Digital Den',
   description:
-    'Access exclusive venture workshops, networking mixers, and deep-dive technical loops within the Digital Den ecosystem.',
+    'Explore Digital Den roundtables, workshops, Demo Days, matchmaking sessions and international gatherings.',
 };
 
 export default async function Page() {
