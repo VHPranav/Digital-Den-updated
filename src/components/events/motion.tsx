@@ -85,7 +85,7 @@ export function CharReveal({
 export type ScrubPart = string | { glyph: React.ReactNode } | { underline: string };
 
 /** Paragraph that lights up word-by-word as it scrolls through the viewport. */
-export function ScrubText({ parts, className = '' }: { parts: ScrubPart[]; className?: string }) {
+export function ScrubText({ parts, className = '', minOpacity = .16 }: { parts: ScrubPart[]; className?: string; minOpacity?: number }) {
   const [ref, progress] = useScrollProgress<HTMLParagraphElement>({ start: 0.85, end: 0.45 });
 
   const tokens: { node: React.ReactNode; key: string }[] = [];
@@ -107,9 +107,9 @@ export function ScrubText({ parts, className = '' }: { parts: ScrubPart[]; class
     // data-noreveal: this text has its own scroll-scrubbed animation.
     <p ref={ref} data-noreveal className={className}>
       {tokens.map(({ node, key }, i) => {
-        const o = Math.min(1, Math.max(0.16, lit - i + 0.16));
+        const opacity = Math.min(1, Math.max(minOpacity, lit - i + minOpacity));
         return (
-          <span key={key} className="transition-opacity duration-300" style={{ opacity: o }}>
+          <span key={key} className="motion-safe:opacity-(--scrub-opacity) motion-safe:transition-opacity motion-safe:duration-300" style={{ '--scrub-opacity': opacity } as React.CSSProperties}>
             {node}{' '}
           </span>
         );
