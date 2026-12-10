@@ -2,9 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import { PrimaryButton } from '@/components/site/ui';
 import type { ArchiveEvent } from '@/lib/eventArchive';
 import { gsap } from '@/lib/gsap';
 
@@ -16,13 +14,15 @@ const formatDate = (date: string) => dateFormat.format(new Date(date));
  * Graphics (imageFit "contain") sit whole on a blurred, darkened copy of themselves so they
  * still read as part of the same set as the photographs.
  */
-function EventVisual({ event, sizes, priority = false, playVideo = false }: {
+function EventVisual({ event, sizes, priority = false, playVideo = false, cover = false }: {
   event: ArchiveEvent;
   sizes: string;
   priority?: boolean;
   playVideo?: boolean;
+  /** Always fill the frame edge to edge, even for graphics marked "contain". */
+  cover?: boolean;
 }) {
-  const contain = event.imageFit === 'contain';
+  const contain = event.imageFit === 'contain' && !cover;
   return (
     <>
       {contain && (
@@ -90,8 +90,6 @@ function EventDrawer({ event, onClose }: { event: ArchiveEvent; onClose: () => v
       .to(backdrop.current, { opacity: 0, duration: 0.38, overwrite: true }, 0);
   }
 
-  const externalUrl = event.url?.startsWith('https://') ? event.url : undefined;
-
   return (
     <dialog
       ref={dialog}
@@ -157,12 +155,6 @@ function EventDrawer({ event, onClose }: { event: ArchiveEvent; onClose: () => v
           </div>
         )}
 
-        <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-5">
-          {externalUrl && <PrimaryButton href={externalUrl}>{event.ctaLabel?.trim() || 'Visit event page'}</PrimaryButton>}
-          <Link href={`/events/${event.slug}`} className="inline-flex items-center gap-2 text-sm font-medium text-white/80 transition-colors hover:text-white">
-            Open full recap <ArrowUpRight size={15} aria-hidden="true" />
-          </Link>
-        </div>
       </div>
     </dialog>
   );
@@ -242,17 +234,9 @@ export default function EventShowcase({ events }: { events: ArchiveEvent[] }) {
     return () => observer.disconnect();
   }, [events.length]);
 
-  const tag = 'text-[12.5px] font-semibold uppercase tracking-[.13em]';
 
   return (
     <section id="event-archive" aria-labelledby="event-archive-title" className="scroll-mt-24 px-[clamp(20px,4vw,64px)] py-[clamp(110px,16vh,200px)] max-[900px]:py-[clamp(72px,10vh,96px)]">
-      {/* sec__head: rule, then three tags */}
-      <header className="mb-[clamp(48px,8vh,96px)] grid grid-cols-[1fr_2fr_2fr] gap-5 before:col-span-full before:mb-3.5 before:h-px before:bg-white/12 before:content-[''] max-[900px]:mb-10 max-[900px]:grid-cols-[auto_1fr]">
-        <p className={tag}>( Archive )</p>
-        <p className={tag}>Event archive</p>
-        <p className={`${tag} justify-self-end text-right text-white/60 max-[900px]:hidden`}>{pad(events.length)} events</p>
-      </header>
-
       <h2 ref={heading} id="event-archive-title" data-plain aria-label="Events that brought people together" className="dd-h1 font-medium">
         <RevealLine shown={headingShown}>Events that brought</RevealLine>
         <RevealLine shown={headingShown} index={1}><span className="font-light">people together</span></RevealLine>
@@ -270,7 +254,7 @@ export default function EventShowcase({ events }: { events: ArchiveEvent[] }) {
                   key={event.slug}
                   className={`absolute inset-0 transition-[opacity,scale] duration-700 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${index === active ? 'scale-100 opacity-100' : 'scale-[1.04] opacity-0'}`}
                 >
-                  <EventVisual event={event} sizes="(max-width: 900px) 100vw, 40vw" priority={index === 0} />
+                  <EventVisual event={event} sizes="(max-width: 900px) 100vw, 40vw" priority={index === 0} cover />
                 </div>
               ))}
             </div>
@@ -292,7 +276,6 @@ export default function EventShowcase({ events }: { events: ArchiveEvent[] }) {
                   aria-labelledby={`event-${event.slug}-title`}
                   className="flex min-h-[82vh] flex-col justify-center gap-[18px] border-t border-white/12 py-[8vh] first:border-t-0 max-[900px]:min-h-0 max-[900px]:first:pt-7"
                 >
-                  <p className={`${tag} text-white/55`}>Event {pad(index + 1)}</p>
                   <h3 id={`event-${event.slug}-title`} data-plain className="dd-h2 font-medium">{event.title}</h3>
                   <p className="text-[clamp(34px,3.3vw,60px)] font-medium leading-[.95] tracking-[-.035em] text-purple-300">
                     <time dateTime={event.date}>{formatDate(event.date)}</time>

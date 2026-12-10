@@ -96,7 +96,9 @@ export default function EventsPage({ featured, archive, stripNames: cmsStripName
                 src={featured?.image || '/images/events/reel-poster.jpg'}
                 video={featured?.video || (featured?.image ? undefined : '/videos/events-summit.mp4')}
                 alt={featured?.imageAlt || ''}
-                className={`h-full w-full ${featured?.image || featured?.video ? '' : 'grayscale'}`}
+                // Default reel: grayscale, and zoomed 1.16x from the left edge so the generator
+                // mark in its bottom-right corner (x ≈ 88.5–92.5%) never shows at any aspect ratio.
+                className={`h-full w-full ${featured?.image || featured?.video ? '' : 'grayscale [&_video]:origin-left [&_video]:scale-[1.16]'}`}
               />
             </div>
             <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/30" />
