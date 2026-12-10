@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import EventsPage from '@/components/events/EventsPage';
-import { getEventArchive, getFeaturedEvent } from '@/lib/sitePagesSanity';
+import { getEventArchive, getEventStripNames, getFeaturedEvent } from '@/lib/sitePagesSanity';
 
 export const metadata: Metadata = {
   title: 'Events | Digital Den',
@@ -9,6 +9,6 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const [featured, archive] = await Promise.all([getFeaturedEvent(), getEventArchive()]);
-  return <EventsPage featured={featured} archive={archive} />;
+  const [featured, archive, stripNames] = await Promise.all([getFeaturedEvent(), getEventArchive(), getEventStripNames()]);
+  return <EventsPage featured={featured} archive={archive} stripNames={stripNames} />;
 }

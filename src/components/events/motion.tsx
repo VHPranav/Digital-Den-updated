@@ -119,9 +119,11 @@ export function ScrubText({ parts, className = '', minOpacity = .16 }: { parts: 
 }
 
 /** Repeats a measured row seamlessly; scroll velocity temporarily increases its speed. */
-export function EventMarquee({ children, direction = 1, className = '' }: {
+export function EventMarquee({ children, direction = 1, speed: baseSpeed = 42, className = '' }: {
   children: React.ReactNode;
   direction?: 1 | -1;
+  /** Resting speed in px per second. */
+  speed?: number;
   className?: string;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
@@ -132,7 +134,7 @@ export function EventMarquee({ children, direction = 1, className = '' }: {
     const el = viewport.current, strip = track.current, content = row.current;
     if (!el || !strip || !content) return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let frame = 0, width = 0, offset = 0, speed = 42, boost = 0;
+    let frame = 0, width = 0, offset = 0, speed = baseSpeed, boost = 0;
     let previousTime = 0, previousScroll = window.scrollY, scrollTime = performance.now();
     let visible = false;
     const measure = () => { width = content.getBoundingClientRect().width; };
@@ -151,7 +153,7 @@ export function EventMarquee({ children, direction = 1, className = '' }: {
       const dt = Math.min(.05, (now - (previousTime || now)) / 1000);
       previousTime = now;
       boost *= Math.exp(-dt * 3.5);
-      speed += (42 + boost - speed) * (1 - Math.exp(-dt * 6));
+      speed += (baseSpeed + boost - speed) * (1 - Math.exp(-dt * 6));
       if (width > 0) {
         offset = (offset + speed * dt) % width;
         const x = direction === 1 ? -offset : offset - width;
@@ -178,7 +180,7 @@ export function EventMarquee({ children, direction = 1, className = '' }: {
       document.removeEventListener('visibilitychange', sync);
       window.removeEventListener('scroll', onScroll);
     };
-  }, [direction]);
+  }, [direction, baseSpeed]);
 
   return (
     <div ref={viewport} className={`overflow-hidden ${className}`}>

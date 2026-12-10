@@ -176,6 +176,16 @@ export async function getFeaturedEvent(): Promise<FeaturedEvent | null> {
   return { ...event, title: event.title.trim(), ctaUrl: ctaUrl?.startsWith('https://') ? ctaUrl : undefined };
 }
 
+/** Names for the moving strip over the Events video; empty means "use the archive titles". */
+export async function getEventStripNames(): Promise<string[]> {
+  const names = await query<unknown[] | null>(
+    `*[_type == "eventsPage" && _id == "eventsPage"][0].stripEventNames`,
+    null,
+  );
+  if (!Array.isArray(names)) return [];
+  return [...new Set(names.flatMap((name) => (typeof name === 'string' && name.trim() ? [name.trim()] : [])))];
+}
+
 export async function getEventArchive(): Promise<ArchiveEvent[]> {
   const content = await query<{ managed: boolean; events: ArchiveEvent[] } | null>(
     `{

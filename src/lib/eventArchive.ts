@@ -59,6 +59,7 @@ Thank you to our partners and everyone who joined the discussion.`,
       { title: "A route to testing", body: "The discussion focused on what happens after an introduction: validating a solution with the organisations that might use it, identifying pilot projects, and building partnerships that can continue beyond the event." },
     ],
     image: '/images/events/archive/fintech.webp',
+    imageFit: 'contain',
     url: 'https://www.digitalden.me/other-events/25',
   },
   {
