@@ -237,7 +237,7 @@ export default function EventShowcase({ events }: { events: ArchiveEvent[] }) {
 
   return (
     <section id="event-archive" aria-labelledby="event-archive-title" className="scroll-mt-24 px-[clamp(20px,4vw,64px)] py-[clamp(110px,16vh,200px)] max-[900px]:py-[clamp(72px,10vh,96px)]">
-      <h2 ref={heading} id="event-archive-title" data-plain aria-label="Events that brought people together" className="dd-h1 font-medium">
+      <h2 ref={heading} id="event-archive-title" data-plain aria-label="Events that brought people together" className="dd-h2 font-medium">
         <RevealLine shown={headingShown}>Events that brought</RevealLine>
         <RevealLine shown={headingShown} index={1}><span className="font-light">people together</span></RevealLine>
       </h2>

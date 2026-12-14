@@ -7,12 +7,23 @@ import type { ArchiveEvent } from '@/lib/eventArchive';
 import PageShell from '@/components/site/PageShell';
 import FlutedShader from './FlutedShader';
 import EventShowcase from './EventShowcase';
-import { CharReveal, ClipImage, EventMarquee } from './motion';
+import { CharReveal, ClipImage, ContinuousMarquee } from './motion';
 import { gsap } from '@/lib/gsap';
 import { useLoaderDone } from '@/components/site/SiteLoader';
 
 // Mirrors the Partners page intro (size, colour, width, spacing and word reveal).
-function EventsIntro({ text }: { text: string }) {
+// Key phrases get the same white → lilac → purple ombré as the Services intro.
+const introParts: { text: string; emphasis?: boolean }[] = [
+  { text: 'Explore selected Digital Den events that bring' },
+  { text: 'founders, companies, institutions, experts and partners', emphasis: true },
+  { text: 'together around' },
+  { text: 'ideas, challenges and opportunities', emphasis: true },
+  { text: 'that matter.' },
+];
+const introAccent =
+  'bg-[linear-gradient(100deg,#ffffff_8%,#e4d5ff_52%,#c4a0ff_100%)] bg-clip-text text-transparent';
+
+function EventsIntro({ parts }: { parts: typeof introParts }) {
   const paragraph = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
@@ -38,9 +49,16 @@ function EventsIntro({ text }: { text: string }) {
   return (
     <section aria-label="About Digital Den events" data-noreveal className="grid min-h-[80svh] place-items-center bg-[#0b0b0c] px-6 py-[clamp(64px,10svh,112px)] text-center">
       <p ref={paragraph} className="max-w-[34ch] text-pretty text-[clamp(28px,3.2vw,44px)] leading-[1.3] text-[#c6c1cd]">
-        {text.split(/(\s+)/).map((word, position) =>
-          /^\s+$/.test(word) ? word : <span key={position} data-intro-word className="inline-block">{word}</span>,
-        )}
+        {parts.map(({ text, emphasis }, index) => (
+          <span key={text} className={emphasis ? 'font-semibold' : undefined}>
+            {index > 0 && ' '}
+            {text.split(/(\s+)/).map((word, position) =>
+              /^\s+$/.test(word) ? word : (
+                <span key={position} data-intro-word className={`inline-block ${emphasis ? introAccent : ''}`}>{word}</span>
+              ),
+            )}
+          </span>
+        ))}
       </p>
     </section>
   );
@@ -87,7 +105,7 @@ export default function EventsPage({ featured, archive, stripNames: cmsStripName
           </section>
 
           {/* ─── INTRO: same treatment as the Partners intro ─── */}
-          <EventsIntro text="Explore selected Digital Den events that bring founders, companies, institutions, experts and partners together around ideas, challenges and opportunities that matter." />
+          <EventsIntro parts={introParts} />
 
           {/* ─── FULL-SCREEN REEL ─── */}
           <section className="relative grid min-h-[max(100svh,560px)] grid-rows-[1fr_auto] overflow-hidden" {...(featured ? { 'aria-labelledby': 'events-reel-title' } : { 'aria-label': 'Digital Den events in motion' })}>
@@ -106,14 +124,14 @@ export default function EventsPage({ featured, archive, stripNames: cmsStripName
               {featured && <h2 id="events-reel-title" data-plain className="sr-only">{featured.title}</h2>}
               {stripNames.length > 0 && (
                 <div aria-hidden="true">
-                <EventMarquee speed={120} className="text-[clamp(3.5rem,10vw,10rem)] leading-[1.05] tracking-[-0.05em]">
+                <ContinuousMarquee speed={120} className="text-[clamp(3.5rem,10vw,10rem)] leading-[1.05] tracking-[-0.05em]">
                   {[...stripNames, ...stripNames].map((name, index) => (
                     <span key={`${name}-${index}`} className="inline-flex items-center">
                       {name}
                       <span className="mx-[0.4em] inline-block size-[0.4em] rounded-full bg-white" />
                     </span>
                   ))}
-                </EventMarquee>
+                </ContinuousMarquee>
                 </div>
               )}
             </div>

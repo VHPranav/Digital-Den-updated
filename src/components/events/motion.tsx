@@ -192,6 +192,45 @@ export function EventMarquee({ children, direction = 1, speed: baseSpeed = 42, c
   );
 }
 
+/**
+ * Steady, never-stopping ticker: a CSS loop at a constant `speed` (px per second). Unlike
+ * EventMarquee it ignores scroll speed and keeps moving even with reduced motion turned on
+ * (at a gentler pace there), so the strip always reads as moving continuously.
+ */
+export function ContinuousMarquee({ children, speed = 90, className = '' }: {
+  children: React.ReactNode;
+  speed?: number;
+  className?: string;
+}) {
+  const row = useRef<HTMLDivElement>(null);
+  const [duration, setDuration] = useState(0);
+
+  useEffect(() => {
+    const content = row.current;
+    if (!content) return;
+    const measure = () => {
+      const width = content.getBoundingClientRect().width;
+      if (width > 0) setDuration(width / speed);
+    };
+    const resize = new ResizeObserver(measure);
+    resize.observe(content);
+    measure();
+    return () => resize.disconnect();
+  }, [speed]);
+
+  return (
+    <div className={`overflow-hidden ${className}`}>
+      <div
+        className="dd-continuous-marquee flex w-max will-change-transform"
+        style={{ '--marquee-duration': `${duration || 30}s` } as React.CSSProperties}
+      >
+        <div ref={row} className="flex shrink-0 whitespace-nowrap">{children}</div>
+        <div aria-hidden="true" className="flex shrink-0 whitespace-nowrap">{children}</div>
+      </div>
+    </div>
+  );
+}
+
 /** Oversized marquee line whose x-position is driven by scroll. */
 export function ScrollMarquee({
   children,
