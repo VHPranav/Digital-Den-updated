@@ -8,11 +8,9 @@ import SplitWords from '@/components/site/SplitWords';
 import JoinForm from '@/components/site/JoinForm';
 import { Container, Figure, Label, PrimaryButton, Section, SectionHeader, TextLink, body, display, heading, lead } from '@/components/site/ui';
 import { FadeIn } from '@/components/FadeIn';
-import { getVertical, verticals } from './data';
+import type { Vertical } from './data';
 
-export default function VerticalPage({ slug }: { slug: string }) {
-  const v = getVertical(slug)!;
-  const others = verticals.filter((o) => o.slug !== slug);
+export default function VerticalPage({ vertical: v, others }: { vertical: Vertical; others: Vertical[] }) {
 
   return (
     <PageShell>
