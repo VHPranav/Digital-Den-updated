@@ -188,7 +188,7 @@ function RevealLine({ children, index = 0, shown }: { children: React.ReactNode;
  * name + step bars) on the left that follows the event being read in the list on the right.
  * Below 900px the panel becomes a short sticky bar above the list. "View event" opens the drawer.
  */
-export default function EventShowcase({ events }: { events: ArchiveEvent[] }) {
+export default function EventShowcase({ events, titleLines }: { events: ArchiveEvent[]; titleLines: [string, string] }) {
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState<ArchiveEvent | null>(null);
   const [headingShown, setHeadingShown] = useState(false);
@@ -237,9 +237,9 @@ export default function EventShowcase({ events }: { events: ArchiveEvent[] }) {
 
   return (
     <section id="event-archive" aria-labelledby="event-archive-title" className="scroll-mt-24 px-[clamp(20px,4vw,64px)] py-[clamp(110px,16vh,200px)] max-[900px]:py-[clamp(72px,10vh,96px)]">
-      <h2 ref={heading} id="event-archive-title" data-plain aria-label="Events that brought people together" className="dd-h2 font-medium">
-        <RevealLine shown={headingShown}>Events that brought</RevealLine>
-        <RevealLine shown={headingShown} index={1}><span className="font-light">people together</span></RevealLine>
+      <h2 ref={heading} id="event-archive-title" data-plain aria-label={titleLines.join(' ')} className="dd-h2 font-medium">
+        <RevealLine shown={headingShown}>{titleLines[0]}</RevealLine>
+        <RevealLine shown={headingShown} index={1}><span className="font-light">{titleLines[1]}</span></RevealLine>
       </h2>
 
       {events.length === 0 ? (

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { PrimaryButton } from '@/components/site/ui';
-import type { FeaturedEvent } from '@/lib/sitePagesSanity';
+import type { EventsPageCopy, FeaturedEvent } from '@/lib/sitePagesSanity';
 import type { ArchiveEvent } from '@/lib/eventArchive';
 import PageShell from '@/components/site/PageShell';
 import FlutedShader from './FlutedShader';
@@ -13,17 +13,10 @@ import { useLoaderDone } from '@/components/site/SiteLoader';
 
 // Mirrors the Partners page intro (size, colour, width, spacing and word reveal).
 // Key phrases get the same white → lilac → purple ombré as the Services intro.
-const introParts: { text: string; emphasis?: boolean }[] = [
-  { text: 'Explore selected Digital Den events that bring' },
-  { text: 'founders, companies, institutions, experts and partners', emphasis: true },
-  { text: 'together around' },
-  { text: 'ideas, challenges and opportunities', emphasis: true },
-  { text: 'that matter.' },
-];
 const introAccent =
   'bg-[linear-gradient(100deg,#ffffff_8%,#e4d5ff_52%,#c4a0ff_100%)] bg-clip-text text-transparent';
 
-function EventsIntro({ parts }: { parts: typeof introParts }) {
+function EventsIntro({ parts }: { parts: EventsPageCopy['intro'] }) {
   const paragraph = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
@@ -50,7 +43,7 @@ function EventsIntro({ parts }: { parts: typeof introParts }) {
     <section aria-label="About Digital Den events" data-noreveal className="grid min-h-[80svh] place-items-center bg-[#0b0b0c] px-6 py-[clamp(64px,10svh,112px)] text-center">
       <p ref={paragraph} className="max-w-[34ch] text-pretty text-[clamp(28px,3.2vw,44px)] leading-[1.3] text-[#c6c1cd]">
         {parts.map(({ text, emphasis }, index) => (
-          <span key={text} className={emphasis ? 'font-semibold' : undefined}>
+          <span key={`${index}-${text}`} className={emphasis ? 'font-semibold' : undefined}>
             {index > 0 && ' '}
             {text.split(/(\s+)/).map((word, position) =>
               /^\s+$/.test(word) ? word : (
@@ -68,7 +61,7 @@ const italic = 'italic font-light tracking-[-0.035em]';
 
 const eventDateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
 
-export default function EventsPage({ featured, archive, stripNames: cmsStripNames = [] }: { featured: FeaturedEvent | null; archive: ArchiveEvent[]; stripNames?: string[] }) {
+export default function EventsPage({ featured, archive, stripNames: cmsStripNames = [], copy }: { featured: FeaturedEvent | null; archive: ArchiveEvent[]; stripNames?: string[]; copy: EventsPageCopy }) {
   const date = featured?.date ? new Date(featured.date) : null;
   const dateLabel = date && Number.isFinite(date.getTime()) ? eventDateFormat.format(date) : null;
   // Hero type plays once the site loader has lifted (immediately on later visits).
@@ -95,17 +88,17 @@ export default function EventsPage({ featured, archive, stripNames: cmsStripName
 
             <div className="relative z-10 mx-auto grid w-fit max-w-full px-6 pb-10 pt-28 md:px-10 md:pb-14">
               <div className="self-center">
-                <p className="mb-6 text-[11px] font-medium tracking-[0.28em] text-purple-200">EVENTS</p>
-                <h1 id="events-hero-title" data-plain aria-label="Where ideas, people and opportunities meet" className="dd-h1 flex max-w-full flex-col font-medium">
-                  <CharReveal text="Where ideas, people" play={ready} delay={0.1} className="self-start" />{' '}
-                  <CharReveal text="and opportunities meet" play={ready} delay={0.35} className={`self-end md:pl-[1.8em] ${italic}`} />
+                <p className="mb-6 text-[11px] font-medium uppercase tracking-[0.28em] text-purple-200">{copy.heroLabel}</p>
+                <h1 id="events-hero-title" data-plain aria-label={`${copy.heroLine1} ${copy.heroLine2}`} className="dd-h1 flex max-w-full flex-col font-medium">
+                  <CharReveal text={copy.heroLine1} play={ready} delay={0.1} className="self-start" />{' '}
+                  <CharReveal text={copy.heroLine2} play={ready} delay={0.35} className={`self-end md:pl-[1.8em] ${italic}`} />
                 </h1>
               </div>
             </div>
           </section>
 
           {/* ─── INTRO: same treatment as the Partners intro ─── */}
-          <EventsIntro parts={introParts} />
+          <EventsIntro parts={copy.intro} />
 
           {/* ─── FULL-SCREEN REEL ─── */}
           <section className="relative grid min-h-[max(100svh,560px)] grid-rows-[1fr_auto] overflow-hidden" {...(featured ? { 'aria-labelledby': 'events-reel-title' } : { 'aria-label': 'Digital Den events in motion' })}>
@@ -155,13 +148,13 @@ export default function EventsPage({ featured, archive, stripNames: cmsStripName
           </section>
 
           {/* ─── EVENT ARCHIVE: index + photo stage ─── */}
-          <EventShowcase events={archive} />
+          <EventShowcase events={archive} titleLines={[copy.archiveTitleLine1, copy.archiveTitleLine2]} />
 
           {/* ─── CLOSING CTA ─── */}
           <section aria-labelledby="events-closing-title" className="mx-auto max-w-[1240px] px-6 pb-32 pt-24 lg:px-10 lg:pb-40">
             <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-8">
-              <h2 id="events-closing-title" data-plain className={`dd-h2 ${italic}`}>See what’s next</h2>
-              <PrimaryButton href="/opportunities">Explore Opportunities</PrimaryButton>
+              <h2 id="events-closing-title" data-plain className={`dd-h2 ${italic}`}>{copy.closingTitle}</h2>
+              <PrimaryButton href={copy.closingCtaHref}>{copy.closingCtaLabel}</PrimaryButton>
             </div>
           </section>
 

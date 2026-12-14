@@ -198,7 +198,7 @@ export async function getEventArchive(): Promise<ArchiveEvent[]> {
           "slug": slug.current, title, date, location, "type": eventType, description, recap, partners,
           "image": image.asset->url, "imageAlt": image.alt, "video": video.asset->url,
           sections, "gallery": gallery[defined(asset->url)]{"src": asset->url, alt},
-          "url": ctaUrl, ctaLabel
+          "url": ctaUrl, ctaLabel, "imageFit": select(showWholeImage == true => "contain")
         }
     }`,
     null,
@@ -217,4 +217,49 @@ export async function getEventArchive(): Promise<ArchiveEvent[]> {
       url: event.url?.startsWith('https://') ? event.url : undefined,
     }];
   });
+}
+
+// ─── Events page copy (Sanity `eventsPage`, with the approved copy as fallback) ───
+export type EventsPageCopy = {
+  heroLabel: string; heroLine1: string; heroLine2: string;
+  intro: { text: string; emphasis?: boolean }[];
+  archiveTitleLine1: string; archiveTitleLine2: string;
+  closingTitle: string; closingCtaLabel: string; closingCtaHref: string;
+};
+
+export const defaultEventsPageCopy: EventsPageCopy = {
+  heroLabel: 'EVENTS',
+  heroLine1: 'Where ideas, people',
+  heroLine2: 'and opportunities meet',
+  intro: [
+    { text: 'Explore selected Digital Den events that bring' },
+    { text: 'founders, companies, institutions, experts and partners', emphasis: true },
+    { text: 'together around' },
+    { text: 'ideas, challenges and opportunities', emphasis: true },
+    { text: 'that matter.' },
+  ],
+  archiveTitleLine1: 'Events that brought',
+  archiveTitleLine2: 'people together',
+  closingTitle: 'See what’s next',
+  closingCtaLabel: 'Explore Opportunities',
+  closingCtaHref: '/opportunities',
+};
+
+export async function getEventsPageCopy(): Promise<EventsPageCopy> {
+  const fallback = defaultEventsPageCopy;
+  const record = await query<Partial<EventsPageCopy> | null>(
+    '*[_type == "eventsPage" && _id == "eventsPage"][0]{heroLabel,heroLine1,heroLine2,intro[]{text,emphasis},archiveTitleLine1,archiveTitleLine2,closingTitle,closingCtaLabel,closingCtaHref}',
+    null,
+  );
+  const text = (key: Exclude<keyof EventsPageCopy, 'intro'>) => record?.[key]?.trim() || fallback[key];
+  const intro = (record?.intro ?? []).filter((part) => part?.text?.trim());
+  const href = record?.closingCtaHref?.trim();
+  return {
+    heroLabel: text('heroLabel'), heroLine1: text('heroLine1'), heroLine2: text('heroLine2'),
+    intro: intro.length ? intro.map(({ text: part, emphasis }) => ({ text: part.trim(), emphasis: Boolean(emphasis) })) : fallback.intro,
+    archiveTitleLine1: text('archiveTitleLine1'), archiveTitleLine2: text('archiveTitleLine2'),
+    closingTitle: text('closingTitle'), closingCtaLabel: text('closingCtaLabel'),
+    // Only on-site paths or https links.
+    closingCtaHref: href && (href.startsWith('/') || href.startsWith('https://')) ? href : fallback.closingCtaHref,
+  };
 }
