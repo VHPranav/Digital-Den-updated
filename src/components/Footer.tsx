@@ -3,14 +3,17 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowUp, Mail, MapPin, Phone } from 'lucide-react';
-import { contact, legal } from '@/lib/homeContent';
+import { useSiteSettings } from '@/components/site/SiteSettingsContext';
+import type { SiteSettings } from '@/lib/siteSettings';
+
+type Socials = SiteSettings['contact']['socials'];
 import { FadeIn } from '@/components/FadeIn';
 
 // Final contact section (Home Page final changes): one "Get in Touch" title, a single row of
 // icon links (location, email, phone, LinkedIn, Facebook, Instagram), a newsletter field,
 // then © / back to top and the large Digital Den wordmark. No logo, slogan or nav links.
 
-const icons: Record<keyof typeof contact.socials, React.ReactNode> = {
+const icons: Record<keyof Socials, React.ReactNode> = {
   instagram: (
     <path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 4.6a5.2 5.2 0 1 0 0 10.4 5.2 5.2 0 0 0 0-10.4zm0 8.6a3.4 3.4 0 1 1 0-6.8 3.4 3.4 0 0 1 0 6.8zm5.4-9.9a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z" />
   ),
@@ -22,7 +25,7 @@ const icons: Record<keyof typeof contact.socials, React.ReactNode> = {
   ),
 };
 
-const iconSvg = (k: keyof typeof contact.socials) => (
+const iconSvg = (k: keyof Socials) => (
   <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden="true">
     {icons[k]}
   </svg>
@@ -32,7 +35,7 @@ const lucide = 'h-6 w-6';
 
 type ContactItem = { key: string; label: string; detail: string; href: string; icon: React.ReactNode; external?: boolean };
 
-const items: ContactItem[] = [
+const contactItems = (contact: SiteSettings['contact']): ContactItem[] => [
   contact.address && {
     key: 'location',
     label: 'Location',
@@ -53,6 +56,11 @@ const items: ContactItem[] = [
   contact.socials.facebook && { key: 'facebook', label: 'Facebook', detail: 'Follow us', href: contact.socials.facebook, icon: iconSvg('facebook'), external: true },
   contact.socials.instagram && { key: 'instagram', label: 'Instagram', detail: 'Follow us', href: contact.socials.instagram, icon: iconSvg('instagram'), external: true },
 ].filter(Boolean) as ContactItem[];
+
+function useFooterContent() {
+  const { contact, legal, footer } = useSiteSettings();
+  return { items: contactItems(contact), legal, footer };
+}
 
 const headingGradient: React.CSSProperties = {
   background: 'linear-gradient(100deg, #FFFFFF 0%, #FFFFFF 40%, #E9D5FF 58%, #C084FC 78%, #8B5CF6 100%)',
@@ -94,6 +102,7 @@ function FooterWordmark() {
 // Compact site-wide footer: contact/social links, legal information and the closing wordmark.
 // (The full "Get in Touch" section stays on the Home Page.)
 export function MinimalFooter() {
+  const { items, legal, footer } = useFooterContent();
   return (
     <footer className="relative z-30 w-full overflow-hidden bg-den text-[#f3f0ea]">
       <div className="h-px w-full bg-gradient-to-r from-transparent via-purple-400/50 to-transparent" />
@@ -115,7 +124,7 @@ export function MinimalFooter() {
           </ul>
         </div>
         <div className="mt-10 flex flex-col items-center gap-4 border-t border-white/10 pt-6 text-[13px] text-white/45 sm:flex-row sm:justify-between">
-          <p>&copy; {new Date().getFullYear()} Digital Den. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} {footer.copyrightName}. All rights reserved.</p>
           <div className="flex flex-wrap items-center justify-center gap-6">
             {legal.privacy && <Link href={legal.privacy} className="transition-colors hover:text-white">Privacy Policy</Link>}
             {legal.terms && <Link href={legal.terms} className="transition-colors hover:text-white">Terms of Service</Link>}
@@ -138,6 +147,7 @@ export function MinimalFooter() {
 }
 
 export default function Footer() {
+  const { items, legal, footer } = useFooterContent();
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
   
@@ -152,7 +162,7 @@ export default function Footer() {
         <div className="flex flex-col items-center py-24 text-center lg:py-32">
           <FadeIn animation="fadeIn" duration={1}>
             <h2 className="dd-h2 font-medium" style={headingGradient}>
-              Get in Touch
+              {footer.getInTouchTitle}
             </h2>
           </FadeIn>
 
@@ -167,7 +177,7 @@ export default function Footer() {
 
           {/* Newsletter */}
           <FadeIn animation="slideUp" delay={0.5} duration={0.9} className="mt-20 flex w-full flex-col items-center">
-            <p className="text-white text-lg font-medium tracking-tight">Subscribe to our newsletter</p>
+            <p className="text-white text-lg font-medium tracking-tight">{footer.newsletterTitle}</p>
             {subscribed ? (
               <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-purple-300/30 bg-purple-500/10 px-5 py-3 text-purple-100 text-sm">
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-purple-400 text-[11px] text-white">✓</span>
@@ -209,7 +219,7 @@ export default function Footer() {
 
         {/* Legal line: Privacy Policy, Terms of Service (once supplied) and Back to top */}
         <div className="flex flex-col items-center gap-4 border-t border-white/10 py-6 text-[13px] text-white/45 sm:flex-row sm:justify-between">
-          <p>&copy; {new Date().getFullYear()} Digital Den. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} {footer.copyrightName}. All rights reserved.</p>
           <div className="flex items-center gap-6">
             {legal.privacy && (
               <Link href={legal.privacy} className="transition-colors hover:text-white">

@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { useSiteSettings } from '@/components/site/SiteSettingsContext';
 
 interface NavbarProps {
   onOpenAction?: () => void;
@@ -48,15 +49,8 @@ export default function Navbar({ onOpenAction }: NavbarProps) {
     border: '1px solid rgba(255, 255, 255, 0.15)',
   };
 
-  const navItems = [
-    { name: 'Platform', href: '/platform' },
-    { name: 'Programs', href: '/programs' },
-    { name: 'Partners', href: '/partners' },
-    { name: 'Opportunities', href: '/opportunities' },
-    { name: 'Services', href: '/services' },
-    { name: 'Portfolio', href: '/portfolio' },
-    { name: 'Events', href: '/events' },
-  ];
+  const { nav, navCtaLabel } = useSiteSettings();
+  const navItems = nav.map(({ label, href }) => ({ name: label, href }));
 
   return (
     <>
@@ -146,7 +140,7 @@ export default function Navbar({ onOpenAction }: NavbarProps) {
                       onClick={onOpenAction}
                       className="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 whitespace-nowrap bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-md shadow-purple-950/40 flex items-center gap-1 cursor-pointer border border-purple-400/30"
                     >
-                      <span>Apply as Startup</span>
+                      <span>{navCtaLabel}</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </button>
                   </>
@@ -164,7 +158,7 @@ export default function Navbar({ onOpenAction }: NavbarProps) {
                   onClick={onOpenAction}
                   className="px-6 py-3 rounded-full bg-gradient-to-r from-purple-600/30 to-purple-800/30 hover:from-purple-600/50 hover:to-purple-800/50 text-white font-semibold text-xs tracking-wider uppercase border border-purple-400/40 backdrop-blur-md transition-all flex items-center gap-2 hover:border-purple-400/80 shadow-lg shadow-purple-950/40 group cursor-pointer"
                 >
-                  <span>Apply as Startup</span>
+                  <span>{navCtaLabel}</span>
                   <ArrowUpRight className="w-4 h-4 text-purple-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </button>
               </div>
@@ -209,7 +203,7 @@ export default function Navbar({ onOpenAction }: NavbarProps) {
               }}
               className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold text-sm uppercase tracking-wider text-center shadow-lg shadow-purple-900/50 flex items-center justify-center gap-2"
             >
-              <span>Apply as Startup</span>
+              <span>{navCtaLabel}</span>
               <ArrowUpRight className="w-4 h-4" />
             </button>
           </div>

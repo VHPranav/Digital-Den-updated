@@ -7,7 +7,7 @@ import SplitWords from '@/components/site/SplitWords';
 import { FadeIn } from '@/components/FadeIn';
 import { Container, Figure, Label, PrimaryButton, Section, body, heading, lead } from '@/components/site/ui';
 import type { OpportunitiesContent } from '@/lib/opportunities';
-import { contact } from '@/lib/homeContent';
+import { useSiteSettings } from '@/components/site/SiteSettingsContext';
 import dynamic from 'next/dynamic';
 import { useRef, useSyncExternalStore } from 'react';
 import DotRoundtable from './DotRoundtable';
@@ -41,6 +41,7 @@ export default function OpportunitiesPage({ content }: { content: OpportunitiesC
   const interestDialog = useRef<HTMLDialogElement>(null);
   const interestTrigger = useRef<HTMLDivElement>(null);
   const { hero, copy, verticals, testimonials, cta } = content;
+  const { contact } = useSiteSettings();
   const { sector, title, supportingCopy, status, date, time, location, ctaLabel, ctaLink } = hero;
   const eventDate = date ? new Date(date) : null;
   const dateLabel = eventDate && Number.isFinite(eventDate.getTime()) ? dateFormat.format(eventDate) : null;

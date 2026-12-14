@@ -9,14 +9,15 @@ import SplitWords from '@/components/site/SplitWords';
 import { FadeIn } from '@/components/FadeIn';
 import { useLoaderGone } from '@/components/site/SiteLoader';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
-import { contact } from '@/lib/homeContent';
+import { useSiteSettings } from '@/components/site/SiteSettingsContext';
 import { defaultServicesContent, type ServiceChapter, type ServicesPageContent } from '@/lib/servicesContent';
 import DotBoard from './DotBoard';
 import styles from './ServicesPage.module.css';
 
-const contactHref = `mailto:${contact.email}?subject=${encodeURIComponent('Digital Den services inquiry')}`;
 
 function TalkLink({ label }: { label: string }) {
+  const { contact } = useSiteSettings();
+  const contactHref = `mailto:${contact.email}?subject=${encodeURIComponent('Digital Den services inquiry')}`;
   return (
     <a href={contactHref} className={styles.talkLink}>
       {label}

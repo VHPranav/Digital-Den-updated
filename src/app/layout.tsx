@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import SmoothScroll from "@/components/SmoothScroll";
 import SiteLoader from "@/components/site/SiteLoader";
 import ImageReveal from "@/components/site/ImageReveal";
+import { SiteSettingsProvider } from "@/components/site/SiteSettingsContext";
+import { getSiteSettings } from "@/lib/siteSettings";
 import "./globals.css";
 
 // Self-hosted (variable, weights 200–800, latin) so the build never depends on fetching Google Fonts.
@@ -15,12 +17,13 @@ const plusJakarta = localFont({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Digital Den",
-  description: "Digital Den",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo } = await getSiteSettings();
+  return { title: seo.siteTitle, description: seo.siteDescription };
+}
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const settings = await getSiteSettings();
   return (
     <html
       lang="en"
@@ -55,7 +58,9 @@ if (performance.getEntriesByType("navigation")[0]?.type === "reload") {
       <body className="min-h-full flex flex-col bg-den text-white selection:bg-teal-500 selection:text-white">
         <SiteLoader />
         <ImageReveal />
-        <SmoothScroll>{children}</SmoothScroll>
+        <SiteSettingsProvider value={settings}>
+          <SmoothScroll>{children}</SmoothScroll>
+        </SiteSettingsProvider>
       </body>
     </html>
   );
