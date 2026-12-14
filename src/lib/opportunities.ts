@@ -61,8 +61,15 @@ export type VerticalKey = 'fintech' | 'healthtech' | 'hospitality';
 export type OpportunityVertical = { key: VerticalKey; title: string; description: string; image: string };
 export type OpportunityTestimonial = { quote: string; name: string; role: string };
 export type OpportunitiesCta = { heading: string; label: string; link?: string };
+export type OpportunitiesCopy = {
+  heroEyebrow: string;
+  verticalsTitle: string; verticalsLead: string;
+  outcomesTitle: string; outcomes: string[];
+  interestTitle: string; interestBody: string; interestButtonLabel: string;
+};
 export type OpportunitiesContent = {
   hero: OpportunitiesHero;
+  copy: OpportunitiesCopy;
   verticals: OpportunityVertical[];
   testimonials: OpportunityTestimonial[];
   cta: OpportunitiesCta;
@@ -80,18 +87,37 @@ export const fallbackTestimonials: OpportunityTestimonial[] = [
   { quote: 'As institutional partners, we found the quality of startups vetted by Digital Den to be unparalleled. The HealthTech pilot we launched last autumn is now scaling nationally.', name: 'Elena R.', role: 'Director, Regional Health Board' },
 ];
 
+export const fallbackCopy: OpportunitiesCopy = {
+  heroEyebrow: 'UPCOMING',
+  verticalsTitle: 'Priority Verticals',
+  verticalsLead: 'Strategic sectors where we accelerate high-impact innovation.',
+  outcomesTitle: 'What the roundtables create',
+  outcomes: [
+    'Structured dialogue around real market needs',
+    'Direct exchange between industry stakeholders and relevant startups',
+    'Opportunities to identify and test potential solutions',
+    'Pathways for pilots, introductions and follow-up collaboration',
+    'Ongoing matchmaking beyond the event itself',
+  ],
+  interestTitle: 'Register interest',
+  interestBody: 'Tell us which market challenges or potential collaborations you’d like to explore at the roundtable.',
+  interestButtonLabel: 'Email the team',
+};
+
 export const fallbackCta: OpportunitiesCta = { heading: 'Interested in joining the conversation?', label: 'Register Interest' };
 
 const restQuery = `{
   "verticals": *[_type == "opportunityVertical"]{ key, title, description, "image": image.asset->url },
   "testimonials": *[_type == "opportunityTestimonial" && visible != false && defined(quote)] | order(order asc){ quote, name, role },
-  "cta": *[_type == "opportunitiesHero" && _id == "opportunitiesHero"][0]{ "heading": finalCtaHeading, "label": finalCtaLabel, "link": finalCtaLink }
+  "cta": *[_type == "opportunitiesHero" && _id == "opportunitiesHero"][0]{ "heading": finalCtaHeading, "label": finalCtaLabel, "link": finalCtaLink },
+  "copy": *[_type == "opportunitiesHero" && _id == "opportunitiesHero"][0]{ heroEyebrow, verticalsTitle, verticalsLead, outcomesTitle, outcomes, interestTitle, interestBody, interestButtonLabel }
 }`;
 
 type RestResult = {
   verticals?: Partial<OpportunityVertical>[];
   testimonials?: Partial<OpportunityTestimonial>[];
   cta?: Partial<OpportunitiesCta> | null;
+  copy?: Partial<OpportunitiesCopy> | null;
 };
 
 export async function getOpportunitiesContent(): Promise<OpportunitiesContent> {
@@ -113,8 +139,16 @@ export async function getOpportunitiesContent(): Promise<OpportunitiesContent> {
     .filter((t): t is OpportunityTestimonial => Boolean(t.quote?.trim() && t.name?.trim()))
     .map((t) => ({ quote: t.quote.trim(), name: t.name.trim(), role: t.role?.trim() || '' }));
   const link = rest.cta?.link?.trim();
+  const text = (key: Exclude<keyof OpportunitiesCopy, 'outcomes'>) => rest.copy?.[key]?.trim() || fallbackCopy[key];
+  const outcomes = (rest.copy?.outcomes ?? []).map((item) => item?.trim()).filter(Boolean);
   return {
     hero,
+    copy: {
+      heroEyebrow: text('heroEyebrow'),
+      verticalsTitle: text('verticalsTitle'), verticalsLead: text('verticalsLead'),
+      outcomesTitle: text('outcomesTitle'), outcomes: outcomes.length ? outcomes : fallbackCopy.outcomes,
+      interestTitle: text('interestTitle'), interestBody: text('interestBody'), interestButtonLabel: text('interestButtonLabel'),
+    },
     verticals,
     testimonials: testimonials.length ? testimonials : fallbackTestimonials,
     cta: {

@@ -34,18 +34,13 @@ import styles from './OpportunitiesPage.module.css';
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
 
-const outcomes = [
-  { text: 'Structured dialogue around real market needs', icon: MessagesSquare },
-  { text: 'Direct exchange between industry stakeholders and relevant startups', icon: Network },
-  { text: 'Opportunities to identify and test potential solutions', icon: FlaskConical },
-  { text: 'Pathways for pilots, introductions and follow-up collaboration', icon: Route },
-  { text: 'Ongoing matchmaking beyond the event itself', icon: Repeat2 },
-];
+// Icons follow the outcome order; extra outcomes reuse them in turn.
+const outcomeIcons = [MessagesSquare, Network, FlaskConical, Route, Repeat2];
 
 export default function OpportunitiesPage({ content }: { content: OpportunitiesContent }) {
   const interestDialog = useRef<HTMLDialogElement>(null);
   const interestTrigger = useRef<HTMLDivElement>(null);
-  const { hero, verticals, testimonials, cta } = content;
+  const { hero, copy, verticals, testimonials, cta } = content;
   const { sector, title, supportingCopy, status, date, time, location, ctaLabel, ctaLink } = hero;
   const eventDate = date ? new Date(date) : null;
   const dateLabel = eventDate && Number.isFinite(eventDate.getTime()) ? dateFormat.format(eventDate) : null;
@@ -61,7 +56,7 @@ export default function OpportunitiesPage({ content }: { content: OpportunitiesC
             <HeroArtwork sector={sector} className={styles.ring} />
             <div aria-hidden="true" className={styles.heroShade} />
             <Container className="relative pt-36 pb-16 sm:pb-20 lg:pb-24">
-              <Label className={styles.heroEyebrow}>UPCOMING</Label>
+              <Label className={styles.heroEyebrow}>{copy.heroEyebrow}</Label>
               <h1 id="opportunities-title" data-plain className="dd-h1 mt-6 max-w-5xl text-balance font-medium">
                 <SplitWords>{title}</SplitWords>
               </h1>
@@ -84,9 +79,9 @@ export default function OpportunitiesPage({ content }: { content: OpportunitiesC
           <Section bordered={false}>
             <Container>
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end lg:gap-10">
-                <h2 className={`${heading} lg:col-span-7`}><SplitWords>Priority Verticals</SplitWords></h2>
+                <h2 className={`${heading} lg:col-span-7`}><SplitWords>{copy.verticalsTitle}</SplitWords></h2>
                 <p className={`${lead} lg:col-span-4 lg:col-start-9`}>
-                  Strategic sectors where we accelerate high-impact innovation.
+                  {copy.verticalsLead}
                 </p>
               </div>
               <div className="mt-24 grid grid-cols-1 gap-x-10 gap-y-20 md:grid-cols-3">
@@ -109,14 +104,17 @@ export default function OpportunitiesPage({ content }: { content: OpportunitiesC
           {/* ─── WHAT THE ROUNDTABLES CREATE ─── */}
           <Section id="roundtable-value" bordered={false}>
             <Container>
-              <h2 className={`max-w-3xl text-balance ${heading}`}><SplitWords>What the roundtables create</SplitWords></h2>
+              <h2 className={`max-w-3xl text-balance ${heading}`}><SplitWords>{copy.outcomesTitle}</SplitWords></h2>
               <ol role="list" className={styles.flow}>
-                {outcomes.map(({ text, icon: Icon }) => (
-                  <li key={text} className={styles.flowStep}>
+                {copy.outcomes.map((text, index) => {
+                  const Icon = outcomeIcons[index % outcomeIcons.length];
+                  return (
+                  <li key={`${index}-${text}`} className={styles.flowStep}>
                     <span className={styles.flowNode} aria-hidden="true"><Icon size={21} strokeWidth={1.55} /></span>
                     <p className={styles.flowText}>{text}</p>
                   </li>
-                ))}
+                  );
+                })}
               </ol>
             </Container>
           </Section>
@@ -177,12 +175,12 @@ export default function OpportunitiesPage({ content }: { content: OpportunitiesC
                 </button>
                 <div className={styles.interestCopy}>
                   <div className={styles.interestSector}>{sector}</div>
-                  <h2 id="interest-title" data-plain className="dd-h2 font-medium">Register interest</h2>
+                  <h2 id="interest-title" data-plain className="dd-h2 font-medium">{copy.interestTitle}</h2>
                   <p id="interest-description">
-                    Tell us which market challenges or potential collaborations you’d like to explore at the roundtable.
+                    {copy.interestBody}
                   </p>
                   <div className={styles.interestActions}>
-                    <PrimaryButton href={emailHref}>Email the team</PrimaryButton>
+                    <PrimaryButton href={emailHref}>{copy.interestButtonLabel}</PrimaryButton>
                     <span>{contact.email}</span>
                   </div>
                 </div>
