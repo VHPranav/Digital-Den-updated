@@ -56,3 +56,74 @@ export async function getPartners(): Promise<Partner[]> {
     return fallbackPartners;
   }
 }
+
+// ─── Partners page copy (Sanity `partnersPage`, with the approved copy as fallback) ───
+export type HighlightedTitle = { plain: string; highlight: string };
+export type PartnersPageContent = {
+  heroTitle: HighlightedTitle;
+  intro: { text: string; emphasis?: boolean }[];
+  networkLabel: string;
+  networkTitle: string;
+  columns: { title: string; body: string; tags: string[] }[];
+  ctaTitle: HighlightedTitle;
+  ctaLabel: string;
+};
+
+export const defaultPartnersPage: PartnersPageContent = {
+  heroTitle: { plain: 'Global', highlight: 'Ecosystem' },
+  intro: [
+    { text: 'From local institutions and companies to regional and international organizations, Digital Den has developed a' },
+    { text: 'broad partner network', emphasis: true },
+    { text: 'that supports our work across markets, programs and initiatives.' },
+  ],
+  networkLabel: 'The Network',
+  networkTitle: 'Partner network',
+  columns: [
+    {
+      title: 'Who We Partner With',
+      body: 'We work with organizations that share our goal of creating more opportunities for startups and founders.',
+      tags: ['Institutions', 'Investors', 'Accelerators', 'Innovation Hubs', 'Corporates', 'Academic Institutions', 'Ecosystem Organizations'],
+    },
+    {
+      title: 'How We Work Together',
+      body: 'We build partnerships around shared goals and practical opportunities for impact.',
+      tags: ['Programs', 'Market Access', 'Events', 'Projects', 'Strategic Initiatives'],
+    },
+  ],
+  ctaTitle: { plain: 'Become a', highlight: 'Partner' },
+  ctaLabel: 'Join Now',
+};
+
+const pick = (value: string | undefined | null, fallback: string) => value?.trim() || fallback;
+const pickTitle = (value: Partial<HighlightedTitle> | undefined | null, fallback: HighlightedTitle): HighlightedTitle =>
+  value?.plain?.trim() || value?.highlight?.trim()
+    ? { plain: value.plain?.trim() ?? '', highlight: value.highlight?.trim() ?? '' }
+    : fallback;
+
+export async function getPartnersPageContent(): Promise<PartnersPageContent> {
+  const fallback = defaultPartnersPage;
+  try {
+    const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'inise1vg';
+    const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
+    const params = new URLSearchParams({ query: '*[_type == "partnersPage" && _id == "partnersPage"][0]{heroTitle,intro[]{text,emphasis},networkLabel,networkTitle,columns[]{title,body,tags},ctaTitle,ctaLabel}' });
+    const res = await fetch(`https://${projectId}.api.sanity.io/v${API_VERSION}/data/query/${dataset}?${params}`, { cache: 'force-cache' });
+    if (!res.ok) throw new Error(`Sanity query failed (${res.status})`);
+    const { result: record } = (await res.json()) as { result?: Partial<PartnersPageContent> | null };
+    if (!record) return fallback;
+    const intro = (record.intro ?? []).filter((part) => part?.text?.trim());
+    const columns = (record.columns ?? []).filter((column) => column?.title?.trim());
+    return {
+      heroTitle: pickTitle(record.heroTitle, fallback.heroTitle),
+      intro: intro.length ? intro.map(({ text, emphasis }) => ({ text: text.trim(), emphasis: Boolean(emphasis) })) : fallback.intro,
+      networkLabel: pick(record.networkLabel, fallback.networkLabel),
+      networkTitle: pick(record.networkTitle, fallback.networkTitle),
+      columns: columns.length
+        ? columns.map((column) => ({ title: column.title.trim(), body: column.body?.trim() ?? '', tags: (column.tags ?? []).map((tag) => tag?.trim()).filter(Boolean) }))
+        : fallback.columns,
+      ctaTitle: pickTitle(record.ctaTitle, fallback.ctaTitle),
+      ctaLabel: pick(record.ctaLabel, fallback.ctaLabel),
+    };
+  } catch {
+    return fallback;
+  }
+}

@@ -7,15 +7,10 @@ import { Container, Label, PrimaryButton, Section } from '@/components/site/ui';
 import { gsap } from '@/lib/gsap';
 import DottedWorldMap from './DottedWorldMap';
 import Image from 'next/image';
-import type { Partner } from '@/lib/partners';
+import type { HighlightedTitle, Partner, PartnersPageContent } from '@/lib/partners';
 
-const ecosystemIntro = [
-  { text: 'From local institutions and companies to regional and international organizations, Digital Den has developed a' },
-  { text: 'broad partner network', emphasis: true },
-  { text: 'that supports our work across markets, programs and initiatives.' },
-];
 
-function EcosystemIntro() {
+function EcosystemIntro({ parts }: { parts: PartnersPageContent['intro'] }) {
   const paragraph = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
@@ -41,12 +36,12 @@ function EcosystemIntro() {
   return (
     <div data-noreveal className="grid min-h-[80svh] place-items-center bg-[#0b0b0c] px-6 py-[clamp(64px,10svh,112px)] text-center">
       <p ref={paragraph} className="max-w-[34ch] text-pretty text-[clamp(28px,3.2vw,44px)] leading-[1.3] text-[#c6c1cd]">
-        {ecosystemIntro.map(({ text, emphasis }, index) => {
+        {parts.map(({ text, emphasis }, index) => {
           const words = text.split(/(\s+)/).map((word, position) =>
             /^\s+$/.test(word) ? word : <span key={position} data-intro-word className="inline-block">{word}</span>,
           );
           return (
-            <span key={text}>
+            <span key={`${index}-${text}`}>
               {index > 0 && ' '}
               {emphasis ? <strong className="font-semibold text-purple-200">{words}</strong> : words}
             </span>
@@ -57,33 +52,20 @@ function EcosystemIntro() {
   );
 }
 
-const partnershipColumns = [
-  {
-    title: 'Who We Partner With',
-    body: 'We work with organizations that share our goal of creating more opportunities for startups and founders.',
-    tags: ['Institutions', 'Investors', 'Accelerators', 'Innovation Hubs', 'Corporates', 'Academic Institutions', 'Ecosystem Organizations'],
-    accent: 'border-purple-300/20 text-purple-200',
-  },
-  {
-    title: 'How We Work Together',
-    body: 'We build partnerships around shared goals and practical opportunities for impact.',
-    tags: ['Programs', 'Market Access', 'Events', 'Projects', 'Strategic Initiatives'],
-    accent: 'border-teal-300/20 text-teal-200',
-  },
-];
+const columnAccents = ['border-purple-300/20 text-purple-200', 'border-teal-300/20 text-teal-200'];
 
-function PartnershipStory() {
+function PartnershipStory({ columns }: { columns: PartnersPageContent['columns'] }) {
   return (
     <section aria-label="Partnerships" className="relative isolate overflow-hidden bg-[#0b0b0c] py-24 lg:py-36">
       <Container className="relative z-10 grid gap-12 text-center md:grid-cols-2 md:gap-0">
         <span aria-hidden="true" className="absolute inset-y-0 left-1/2 hidden w-px bg-gradient-to-b from-transparent via-white/20 to-transparent md:block" />
-        {partnershipColumns.map(({ title, body, tags, accent }, index) => (
-          <article key={title} className={index === 0 ? 'md:pr-10 lg:pr-16' : 'border-t border-white/10 pt-12 md:border-0 md:pt-0 md:pl-10 lg:pl-16'}>
+        {columns.map(({ title, body, tags }, index) => (
+          <article key={`${index}-${title}`} className={index === 0 ? 'md:pr-10 lg:pr-16' : 'border-t border-white/10 pt-12 md:border-0 md:pt-0 md:pl-10 lg:pl-16'}>
             <h2 className="dd-h2 font-light">{title}</h2>
             <p className="mx-auto mt-6 max-w-md text-base leading-relaxed text-white/75">{body}</p>
             <ul role="list" className="mt-8 flex flex-wrap justify-center gap-2.5">
               {tags.map((tag) => (
-                <li key={tag} className={`rounded-full border px-3 py-1.5 text-sm ${accent}`}>{tag}</li>
+                <li key={tag} className={`rounded-full border px-3 py-1.5 text-sm ${columnAccents[index % columnAccents.length]}`}>{tag}</li>
               ))}
             </ul>
           </article>
@@ -130,7 +112,11 @@ function PartnerDriftWall({ partners }: { partners: Partner[] }) {
   );
 }
 
-export default function PartnersPage({ partners }: { partners: Partner[] }) {
+function HighlightTitle({ title }: { title: HighlightedTitle }) {
+  return <>{title.plain}{title.plain && title.highlight && ' '}{title.highlight && <span className="gradient-text">{title.highlight}</span>}</>;
+}
+
+export default function PartnersPage({ partners, content }: { partners: Partner[]; content: PartnersPageContent }) {
   return (
     <PageShell minimalFooter>
       {(openAction) => (
@@ -146,13 +132,13 @@ export default function PartnersPage({ partners }: { partners: Partner[] }) {
             <div className="relative w-full px-6 pt-44 pb-20 md:px-10 xl:px-16 lg:pb-24">
               <h1 className="dd-h1 whitespace-nowrap font-medium" style={{ fontSize: 'clamp(1.5rem, 5vw, 5.25rem)' }}>
                 <SplitWords>
-                  Global <span className="gradient-text">Ecosystem</span>
+                  <HighlightTitle title={content.heroTitle} />
                 </SplitWords>
               </h1>
             </div>
           </section>
 
-          <EcosystemIntro />
+          <EcosystemIntro parts={content.intro} />
 
           {/* ─── PARTNER NETWORK: full-viewport drift wall with the title centred on top ─── */}
           <section aria-labelledby="partner-network-title" className="relative h-[100svh] min-h-[600px] w-full overflow-hidden">
@@ -163,23 +149,23 @@ export default function PartnersPage({ partners }: { partners: Partner[] }) {
             <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-[19%] bg-gradient-to-r from-[#0b0b0c] via-[#0b0b0c]/35 to-transparent" />
             <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-[19%] bg-gradient-to-l from-[#0b0b0c] via-[#0b0b0c]/35 to-transparent" />
             <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center px-6 text-center">
-              <Label index="02" className="justify-center text-[12px] text-white/65">The Network</Label>
-              <h2 id="partner-network-title" data-plain className="dd-h1 mt-6 font-medium text-white [filter:drop-shadow(0_4px_24px_rgba(0,0,0,.85))]"><SplitWords>Partner network</SplitWords></h2>
+              <Label index="02" className="justify-center text-[12px] text-white/65">{content.networkLabel}</Label>
+              <h2 id="partner-network-title" data-plain className="dd-h1 mt-6 font-medium text-white [filter:drop-shadow(0_4px_24px_rgba(0,0,0,.85))]"><SplitWords>{content.networkTitle}</SplitWords></h2>
             </div>
           </section>
 
-          <PartnershipStory />
+          <PartnershipStory columns={content.columns} />
 
           {/* ─── CTA ─── */}
           <Section bordered={false}>
             <Container className="text-center">
               <h2 className="dd-h2 font-medium">
                 <SplitWords>
-                  Become a <span className="gradient-text">Partner</span>
+                  <HighlightTitle title={content.ctaTitle} />
                 </SplitWords>
               </h2>
               <div className="mt-12 flex justify-center">
-                <PrimaryButton onClick={openAction}>Join Now</PrimaryButton>
+                <PrimaryButton onClick={openAction}>{content.ctaLabel}</PrimaryButton>
               </div>
             </Container>
           </Section>
