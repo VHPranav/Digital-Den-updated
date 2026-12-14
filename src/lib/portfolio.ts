@@ -54,3 +54,29 @@ export async function getPortfolioStartups(): Promise<PortfolioStartup[]> {
     return fallbackStartups;
   }
 }
+
+// ─── Portfolio page copy (Sanity `portfolioPage`, with the approved copy as fallback) ───
+export type PortfolioPageContent = { heroTitle: string; heroBody: string; closingTitle: string; closingCtaLabel: string };
+
+export const defaultPortfolioPage: PortfolioPageContent = {
+  heroTitle: 'Startup Portfolio',
+  heroBody: 'Meet the startups that make up the Digital Den portfolio.',
+  closingTitle: 'Building something ambitious?',
+  closingCtaLabel: 'Apply as Startup',
+};
+
+export async function getPortfolioPageContent(): Promise<PortfolioPageContent> {
+  const fallback = defaultPortfolioPage;
+  try {
+    const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'inise1vg';
+    const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
+    const params = new URLSearchParams({ query: '*[_type == "portfolioPage" && _id == "portfolioPage"][0]{heroTitle,heroBody,closingTitle,closingCtaLabel}' });
+    const res = await fetch(`https://${projectId}.api.sanity.io/v${API_VERSION}/data/query/${dataset}?${params}`, { cache: 'force-cache' });
+    if (!res.ok) throw new Error(`Sanity query failed (${res.status})`);
+    const { result } = (await res.json()) as { result?: Partial<PortfolioPageContent> | null };
+    const text = (key: keyof PortfolioPageContent) => result?.[key]?.trim() || fallback[key];
+    return { heroTitle: text('heroTitle'), heroBody: text('heroBody'), closingTitle: text('closingTitle'), closingCtaLabel: text('closingCtaLabel') };
+  } catch {
+    return fallback;
+  }
+}

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import PortfolioPage from '@/components/portfolio/PortfolioPage';
-import { getPortfolioStartups } from '@/lib/portfolio';
+import { getPortfolioPageContent, getPortfolioStartups } from '@/lib/portfolio';
 
 export const metadata: Metadata = {
   title: 'Startup Portfolio | Digital Den',
@@ -8,5 +8,6 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  return <PortfolioPage startups={await getPortfolioStartups()} />;
+  const [startups, content] = await Promise.all([getPortfolioStartups(), getPortfolioPageContent()]);
+  return <PortfolioPage startups={startups} content={content} />;
 }

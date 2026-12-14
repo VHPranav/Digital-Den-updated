@@ -7,7 +7,7 @@ import PageShell from '@/components/site/PageShell';
 import SplitWords from '@/components/site/SplitWords';
 import { PrimaryButton } from '@/components/site/ui';
 import FlowWall from '@/components/site/FlowWall';
-import type { PortfolioStartup } from '@/lib/portfolio';
+import type { PortfolioPageContent, PortfolioStartup } from '@/lib/portfolio';
 import styles from './PortfolioPage.module.css';
 
 function StartupTile({ startup }: { startup: PortfolioStartup }) {
@@ -33,7 +33,7 @@ function StartupTile({ startup }: { startup: PortfolioStartup }) {
   );
 }
 
-export default function PortfolioPage({ startups }: { startups: PortfolioStartup[] }) {
+export default function PortfolioPage({ startups, content }: { startups: PortfolioStartup[]; content: PortfolioPageContent }) {
   const gridRef = useRef<HTMLUListElement>(null);
 
   // Fade tiles up as they enter, staggered by column.
@@ -61,8 +61,8 @@ export default function PortfolioPage({ startups }: { startups: PortfolioStartup
           {/* Hero: Nina's copy centred inside a Gemstrat-style flow of the portfolio's logos */}
           <FlowWall labelledBy="portfolio-title" count={startups.length} itemClassName={styles.wallItem}
             renderItem={(i) => <span className={styles.wallLogo}><Image src={startups[i].logo} alt="" fill sizes="200px" className="object-contain" /></span>}>
-            <h1 id="portfolio-title" data-plain className="dd-h1 font-medium">Startup Portfolio</h1>
-            <p data-noreveal className={styles.heroBody}>Meet the startups that make up the Digital Den portfolio.</p>
+            <h1 id="portfolio-title" data-plain className="dd-h1 font-medium">{content.heroTitle}</h1>
+            <p data-noreveal className={styles.heroBody}>{content.heroBody}</p>
           </FlowWall>
 
           <section data-noreveal className={styles.showcase} aria-label="Portfolio startups">
@@ -76,9 +76,9 @@ export default function PortfolioPage({ startups }: { startups: PortfolioStartup
           </section>
 
           <section className={styles.closing} aria-labelledby="portfolio-cta">
-            <h2 id="portfolio-cta" className="dd-h2 font-medium"><SplitWords>Building something ambitious?</SplitWords></h2>
+            <h2 id="portfolio-cta" className="dd-h2 font-medium"><SplitWords>{content.closingTitle}</SplitWords></h2>
             <div className="mt-10 flex justify-center">
-              <PrimaryButton onClick={openAction}>Apply as Startup</PrimaryButton>
+              <PrimaryButton onClick={openAction}>{content.closingCtaLabel}</PrimaryButton>
             </div>
           </section>
         </div>
