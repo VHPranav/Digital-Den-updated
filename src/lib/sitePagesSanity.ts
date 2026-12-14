@@ -21,43 +21,46 @@ async function query<T>(queryText: string, fallback: T): Promise<T> {
   }
 }
 
+const filled = (items?: string[] | null) => (items ?? []).map((item) => item?.trim()).filter(Boolean) as string[];
+
 export async function getServicesPageContent(): Promise<ServicesPageContent> {
-  const record = await query<Partial<ServicesPageContent>>(
-    '*[_type == "servicesPage" && _id == "servicesPage"][0]{hero,chapters[]{id,title,description,"image":{"src":image.asset->url,"alt":image.alt},keyServices,extendedServices,addOns,bestFor},glance[]{label,text},closing}',
-    defaultServicesContent,
+  const record = await query<Partial<ServicesPageContent> | null>(
+    '*[_type == "servicesPage" && _id == "servicesPage"][0]{hero,statement[]{text,emphasis},chapters[]{id,title,description,"image":{"src":image.asset->url,"alt":image.alt},keyServices,extendedServices,addOns,bestFor},glance[]{label,text},closing}',
+    null,
   );
+  const fallback = defaultServicesContent;
+  const statement = (record?.statement ?? []).filter((part) => part?.text?.trim());
+  const glance = (record?.glance ?? []).filter((item) => item?.label?.trim() && item?.text?.trim());
 
   return {
     hero: {
-      title: record.hero?.title || defaultServicesContent.hero.title,
-      body: record.hero?.body || defaultServicesContent.hero.body,
+      title: record?.hero?.title || fallback.hero.title,
+      body: record?.hero?.body || fallback.hero.body,
+      talkLabel: record?.hero?.talkLabel || fallback.hero.talkLabel,
+      exploreLabel: record?.hero?.exploreLabel || fallback.hero.exploreLabel,
     },
-    chapters: defaultServicesContent.chapters.map((fallback) => {
-      const chapter = record.chapters?.find((item) => item.id === fallback.id);
-      return {
-        ...fallback,
-        title: chapter?.title || fallback.title,
-        description: chapter?.description || fallback.description,
-        image: chapter?.image?.src ? chapter.image : fallback.image,
-        keyServices: chapter?.keyServices ?? fallback.keyServices,
-        extendedServices: chapter?.extendedServices ?? fallback.extendedServices,
-        addOns: chapter?.addOns ?? fallback.addOns,
-        bestFor: chapter?.bestFor ?? fallback.bestFor,
-      };
-    }),
-    glance: (record.glance?.length ? record.glance : defaultServicesContent.glance).map((item) => {
-      const label = item.label.trim().toLowerCase();
-      if (label === 'where we work') {
-        return { ...item, text: item.text.replace('Global Partner Network', 'USA · Middle East') };
-      }
-      if (label === 'our focus') {
-        return { ...item, text: item.text.split('·').map((part) => part.trim()).filter((part) => part !== 'Impact').join(' · ') };
-      }
-      return item;
-    }),
+    statement: statement.length ? statement.map(({ text, emphasis }) => ({ text: text.trim(), emphasis: Boolean(emphasis) })) : fallback.statement,
+    // The CMS list decides which areas show and in what order; an area keeps its current
+    // image (and any empty list) until an editor replaces it.
+    chapters: (record?.chapters?.filter((chapter) => chapter?.id && chapter?.title).length ? record.chapters : fallback.chapters)
+      .filter((chapter) => chapter?.id && chapter?.title)
+      .map((chapter) => {
+        const base = fallback.chapters.find((item) => item.id === chapter.id);
+        return {
+          id: chapter.id,
+          title: chapter.title,
+          description: chapter.description || base?.description || '',
+          image: chapter.image?.src ? { src: chapter.image.src, alt: chapter.image.alt || base?.image.alt || chapter.title } : base?.image ?? { src: fallback.chapters[0].image.src, alt: chapter.title },
+          keyServices: filled(chapter.keyServices).length ? filled(chapter.keyServices) : base?.keyServices ?? [],
+          extendedServices: chapter.extendedServices ? filled(chapter.extendedServices) : base?.extendedServices ?? [],
+          addOns: chapter.addOns ? filled(chapter.addOns) : base?.addOns ?? [],
+          bestFor: filled(chapter.bestFor).length ? filled(chapter.bestFor) : base?.bestFor ?? [],
+        };
+      }),
+    glance: glance.length ? glance : fallback.glance,
     closing: {
-      title: record.closing?.title || defaultServicesContent.closing.title,
-      body: record.closing?.body || defaultServicesContent.closing.body,
+      title: record?.closing?.title || fallback.closing.title,
+      body: record?.closing?.body || fallback.closing.body,
     },
   };
 }

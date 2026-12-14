@@ -56,7 +56,16 @@ export const defaultServicesContent = {
   hero: {
     title: 'Support built around what comes next',
     body: 'Digital Den combines business expertise, strategic connections and market access to help founders, companies and institutions build, grow, collaborate and expand.',
+    talkLabel: 'Talk to Our Team',
+    exploreLabel: 'Explore Services',
   },
+  statement: [
+    { text: 'Our programs follow a' },
+    { text: 'defined structure and timeline.', emphasis: true },
+    { text: 'Our services are tailored around the' },
+    { text: 'specific needs, stage and goals', emphasis: true },
+    { text: 'of each client.' },
+  ] as { text: string; emphasis?: boolean }[],
   chapters: serviceChapters,
   glance: [
     { label: 'Who we work with', text: 'Startups · Scaleups · Corporates · Institutions · Academic & Innovation Leaders' },

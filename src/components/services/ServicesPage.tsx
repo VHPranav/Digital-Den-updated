@@ -16,10 +16,10 @@ import styles from './ServicesPage.module.css';
 
 const contactHref = `mailto:${contact.email}?subject=${encodeURIComponent('Digital Den services inquiry')}`;
 
-function TalkLink() {
+function TalkLink({ label }: { label: string }) {
   return (
     <a href={contactHref} className={styles.talkLink}>
-      Talk to Our Team
+      {label}
       <span><ArrowUpRight size={18} aria-hidden="true" /></span>
     </a>
   );
@@ -345,19 +345,20 @@ function CinematicServices({ content, ready }: { content: ServicesPageContent; r
     <div ref={root} className={styles.cinematic}>
       <OpeningTitles content={content} ready={ready} />
       <section className={styles.heroFollow} aria-label="About our services" data-noreveal>
-        <p className={styles.heroFollowBody}>Digital Den combines business expertise, strategic connections and market access to help founders, companies and institutions build, grow, collaborate and expand.</p>
+        <p className={styles.heroFollowBody}>{content.hero.body}</p>
         <div className={styles.heroActions}>
-          <TalkLink />
-          <a href="#services-overview" className={styles.exploreLink}>Explore Services <ArrowDown size={17} aria-hidden="true" /></a>
+          <TalkLink label={content.hero.talkLabel} />
+          <a href="#services-overview" className={styles.exploreLink}>{content.hero.exploreLabel} <ArrowDown size={17} aria-hidden="true" /></a>
         </div>
       </section>
       <div className={styles.programsClarification} data-noreveal>
         <p data-services-statement>
-          <StatementWords text="Our programs follow a" />{' '}
-          <strong><StatementWords text="defined structure and timeline." /></strong>{' '}
-          <StatementWords text="Our services are tailored around the" />{' '}
-          <strong><StatementWords text="specific needs, stage and goals" /></strong>{' '}
-          <StatementWords text="of each client." />
+          {content.statement.map(({ text, emphasis }, index) => (
+            <Fragment key={`${index}-${text}`}>
+              {index > 0 && ' '}
+              {emphasis ? <strong><StatementWords text={text} /></strong> : <StatementWords text={text} />}
+            </Fragment>
+          ))}
         </p>
       </div>
       <section id="services-overview" className={styles.stage} data-act-stage aria-label="Services overview" data-noreveal>
@@ -406,7 +407,7 @@ export default function ServicesPage({ content = defaultServicesContent }: { con
             <FadeIn animation="slideUp">
               <h2 id="services-closing-title" className="dd-h2 font-medium"><SplitWords>{content.closing.title}</SplitWords></h2>
               <p>{content.closing.body}</p>
-              <TalkLink />
+              <TalkLink label={content.hero.talkLabel} />
             </FadeIn>
           </section>
         </div>
