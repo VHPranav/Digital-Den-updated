@@ -4,8 +4,8 @@ import PlatformPage from '@/components/platform/PlatformPage';
 import { getPlatformPageContent } from '@/lib/sitePagesSanity';
 
 export function generateMetadata(): Promise<Metadata> {
-  return pageMetadata('/platform', {
-  title: 'Platform | Digital Den',
+  return pageMetadata('/discover', {
+  title: 'Discover | Digital Den',
   description:
     'Digital Den brings together programs, expert support, strategic partnerships, access to capital and international market connections.',
 });

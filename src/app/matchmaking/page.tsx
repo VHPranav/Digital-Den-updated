@@ -4,8 +4,8 @@ import OpportunitiesPage from '@/components/opportunities/OpportunitiesPage';
 import { getOpportunitiesContent } from '@/lib/opportunities';
 
 export function generateMetadata(): Promise<Metadata> {
-  return pageMetadata('/opportunities', {
-  title: 'Opportunities | Digital Den',
+  return pageMetadata('/matchmaking', {
+  title: 'Matchmaking | Digital Den',
   description:
     'Digital Den sector roundtables and ongoing matchmaking across FinTech, HealthTech and Hospitality Tech.',
 });

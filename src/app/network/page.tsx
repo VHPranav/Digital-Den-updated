@@ -4,8 +4,8 @@ import PartnersPage from '@/components/partners/PartnersPage';
 import { getPartners, getPartnersPageContent } from '@/lib/partners';
 
 export function generateMetadata(): Promise<Metadata> {
-  return pageMetadata('/partners', {
-  title: 'Partners | Digital Den',
+  return pageMetadata('/network', {
+  title: 'Network | Digital Den',
   description:
     'A borderless infrastructure that connects local innovation with global capital through regulatory, financial and technical partners.',
 });

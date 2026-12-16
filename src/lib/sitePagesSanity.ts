@@ -80,10 +80,10 @@ export const defaultHomePage: HomePageContent = {
   positioning: 'A startup launch platform and venture studio connecting founders with the right support, strategic partners, capital and international markets',
   exploreTitle: 'Explore Digital Den',
   cards: [
-    { title: 'Venture Building', body: 'Hands-on support that helps founders validate, structure and build stronger ventures ready for growth.', cta: 'See How We Build', href: '/platform', image: '/images/platform/building.jpg', position: '30% center' },
+    { title: 'Venture Building', body: 'Hands-on support that helps founders validate, structure and build stronger ventures ready for growth.', cta: 'See How We Build', href: '/discover', image: '/images/platform/building.jpg', position: '30% center' },
     { title: 'Programs', body: 'Startup readiness, acceleration and internationalization programs designed to move founders from early stage to global opportunity.', cta: 'Find Your Program', href: '/programs', image: '/images/firstimg.png', position: 'center' },
     { title: 'Services', body: 'A matchmaking space connecting startup solutions with industry challenges, partners, investors and pilot opportunities.', cta: 'Discover Services', href: '/services', image: '/images/opportunities/featured-poster.jpg', position: '38% center' },
-    { title: 'Global Network', body: 'Access strategic partners, mentors and market connections across Montenegro, the Western Balkans, Benelux, the United States, Jordan and beyond.', cta: 'Connect Globally', href: '/partners', image: '/images/platform/global.jpg', position: '64% center' },
+    { title: 'Global Network', body: 'Access strategic partners, mentors and market connections across Montenegro, the Western Balkans, Benelux, the United States, Jordan and beyond.', cta: 'Connect Globally', href: '/network', image: '/images/platform/global.jpg', position: '64% center' },
   ],
   journey: {eyebrow: 'Startup Journey', title: 'From Idea to Global', lead: 'From first idea to global opportunity, we support founders through every stage of startup growth.', stages: [
     {title: 'Idea', body: 'Validation of innovation concepts with global potential.', color: '#a855f7'}, {title: 'Build', body: 'Hands-on architecture, design, strategy and development support.', color: '#8b7cf6'},
@@ -241,8 +241,8 @@ export const defaultEventsPageCopy: EventsPageCopy = {
   archiveTitleLine1: 'Events that brought',
   archiveTitleLine2: 'people together',
   closingTitle: 'See what’s next',
-  closingCtaLabel: 'Explore Opportunities',
-  closingCtaHref: '/opportunities',
+  closingCtaLabel: 'Explore Matchmaking',
+  closingCtaHref: '/matchmaking',
 };
 
 export async function getEventsPageCopy(): Promise<EventsPageCopy> {

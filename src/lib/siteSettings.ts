@@ -16,12 +16,12 @@ export type SiteSettings = {
 
 export const defaultSiteSettings: SiteSettings = {
   nav: [
-    { label: 'Platform', href: '/platform' },
+    { label: 'Discover', href: '/discover' },
     { label: 'Programs', href: '/programs' },
-    { label: 'Partners', href: '/partners' },
-    { label: 'Opportunities', href: '/opportunities' },
     { label: 'Services', href: '/services' },
+    { label: 'Matchmaking', href: '/matchmaking' },
     { label: 'Portfolio', href: '/portfolio' },
+    { label: 'Network', href: '/network' },
     { label: 'Events', href: '/events' },
   ],
   navCtaLabel: 'Apply as Startup',
