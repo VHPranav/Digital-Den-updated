@@ -12,7 +12,8 @@ import { useInView } from '@/hooks/use-in-view';
 import { withoutTrailingPeriod, hasActiveCall, ordered, programsCopy as defaultProgramsCopy, type InternationalProject, type StartupProgram } from '@/lib/programsContent';
 import type { ProgramsPageCopy } from '@/lib/sitePagesSanity';
 
-// Wait for the enclosing Reveal to finish before counting, so the steps are visible.
+// Counts 00 → target as soon as the section is in view, as in the original design.
+// It runs even with "reduce motion" on (short and calm), since the client wants it seen.
 function ReachCountUp({ value, delay = 0 }: { value: string; delay?: number }) {
   const [ref, inView] = useInView({ rootMargin: '-80px' });
   const loaderGone = useLoaderGone();
@@ -26,24 +27,17 @@ function ReachCountUp({ value, delay = 0 }: { value: string; delay?: number }) {
     if (!match) return;
     const target = Number(match[2]);
     if (!Number.isSafeInteger(target) || target === 0) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let frame = 0;
     const startTimer = window.setTimeout(() => {
-      if (reduced) {
-        setCount(target);
-        completed.current = true;
-        return;
-      }
       const start = performance.now();
       const tick = (now: number) => {
-        const progress = Math.min((now - start) / 1800, 1);
-        const easedProgress = 1 - (1 - progress) ** 3;
-        setCount(Math.round(target * easedProgress));
+        const progress = Math.min((now - start) / 1000, 1);
+        setCount(Math.round(target * (1 - (1 - progress) ** 3)));
         if (progress < 1) frame = requestAnimationFrame(tick);
         else completed.current = true;
       };
       frame = requestAnimationFrame(tick);
-    }, reduced ? 0 : 1100 + delay * 1000);
+    }, 150 + delay * 1000);
     return () => { window.clearTimeout(startTimer); cancelAnimationFrame(frame); };
   }, [loaderGone, inView, value, delay]);
 
