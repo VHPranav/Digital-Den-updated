@@ -69,13 +69,10 @@ html.lenis body {
   .animate-marquee { animation: none; }
 }
 
-/* Events strip: a continuous loop that never pauses. With reduced motion it keeps
-   moving, only slower, as the client asked for constant movement. */
+/* Events strip: a continuous loop that never pauses, at the same speed with reduced
+   motion too, as the client asked for constant, brisk movement. */
 .dd-continuous-marquee {
   animation: marquee var(--marquee-duration, 30s) linear infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .dd-continuous-marquee { animation-duration: calc(var(--marquee-duration, 30s) * 2.5); }
 }
 
 .no-scrollbar { scrollbar-width: none; }

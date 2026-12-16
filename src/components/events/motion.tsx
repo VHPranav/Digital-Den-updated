@@ -197,9 +197,12 @@ export function EventMarquee({ children, direction = 1, speed: baseSpeed = 42, c
  * EventMarquee it ignores scroll speed and keeps moving even with reduced motion turned on
  * (at a gentler pace there), so the strip always reads as moving continuously.
  */
-export function ContinuousMarquee({ children, speed = 90, className = '' }: {
+// `speed` is in pixels per second; `speedEm`, if given, is in font-sizes per second
+// instead, so very large type moves just as briskly on phones and wide screens.
+export function ContinuousMarquee({ children, speed = 90, speedEm, className = '' }: {
   children: React.ReactNode;
   speed?: number;
+  speedEm?: number;
   className?: string;
 }) {
   const row = useRef<HTMLDivElement>(null);
@@ -210,13 +213,14 @@ export function ContinuousMarquee({ children, speed = 90, className = '' }: {
     if (!content) return;
     const measure = () => {
       const width = content.getBoundingClientRect().width;
-      if (width > 0) setDuration(width / speed);
+      const pxPerSecond = speedEm ? speedEm * parseFloat(getComputedStyle(content).fontSize) : speed;
+      if (width > 0 && pxPerSecond > 0) setDuration(width / pxPerSecond);
     };
     const resize = new ResizeObserver(measure);
     resize.observe(content);
     measure();
     return () => resize.disconnect();
-  }, [speed]);
+  }, [speed, speedEm]);
 
   return (
     <div className={`overflow-hidden ${className}`}>

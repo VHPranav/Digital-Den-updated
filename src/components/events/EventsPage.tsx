@@ -117,7 +117,7 @@ export default function EventsPage({ featured, archive, stripNames: cmsStripName
               {featured && <h2 id="events-reel-title" data-plain className="sr-only">{featured.title}</h2>}
               {stripNames.length > 0 && (
                 <div aria-hidden="true">
-                <ContinuousMarquee speed={120} className="text-[clamp(3.5rem,10vw,10rem)] leading-[1.05] tracking-[-0.05em]">
+                <ContinuousMarquee speedEm={5.5} className="text-[clamp(3.5rem,10vw,10rem)] leading-[1.05] tracking-[-0.05em]">
                   {[...stripNames, ...stripNames].map((name, index) => (
                     <span key={`${name}-${index}`} className="inline-flex items-center">
                       {name}
