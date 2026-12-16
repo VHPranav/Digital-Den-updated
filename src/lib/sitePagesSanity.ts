@@ -3,6 +3,7 @@ import { impactSlides as defaultImpact, platformClosing as defaultClosing, platf
 import { programsCopy as defaultProgramsCopy } from '@/lib/programsContent';
 import { contact as defaultContact, legal as defaultLegal } from '@/lib/homeContent';
 import { defaultServicesContent, type ServicesPageContent } from '@/lib/servicesContent';
+import { SANITY_BUILD_TAG } from '@/lib/sanityBuildTag';
 
 const API_VERSION = '2025-02-19';
 const PROJECT = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'inise1vg';
@@ -11,7 +12,7 @@ const DATASET = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
 async function query<T>(queryText: string, fallback: T): Promise<T> {
   try {
     const params = new URLSearchParams({ query: queryText });
-    const response = await fetch(`https://${PROJECT}.api.sanity.io/v${API_VERSION}/data/query/${DATASET}?${params}`, { cache: 'force-cache' });
+    const response = await fetch(`https://${PROJECT}.api.sanity.io/v${API_VERSION}/data/query/${DATASET}?${params}&tag=${SANITY_BUILD_TAG}`, { cache: 'force-cache' });
     if (!response.ok) throw new Error(`Sanity query failed (${response.status})`);
     const payload = await response.json() as { result?: T };
     return payload.result ?? fallback;

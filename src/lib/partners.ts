@@ -1,3 +1,4 @@
+import { SANITY_BUILD_TAG } from '@/lib/sanityBuildTag';
 // Partner Network content. Sanity `partner` documents replace this list at build time;
 // these entries (logos and links taken from digitalden.me) are the fallback until the CMS is filled.
 // Grouping is a first pass for Nina to review.
@@ -48,7 +49,7 @@ export async function getPartners(): Promise<Partner[]> {
     const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'inise1vg';
     const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
     const params = new URLSearchParams({ query: partnersQuery });
-    const res = await fetch(`https://${projectId}.api.sanity.io/v${API_VERSION}/data/query/${dataset}?${params}`, { cache: 'force-cache' });
+    const res = await fetch(`https://${projectId}.api.sanity.io/v${API_VERSION}/data/query/${dataset}?${params}&tag=${SANITY_BUILD_TAG}`, { cache: 'force-cache' });
     if (!res.ok) throw new Error(`Sanity query failed (${res.status})`);
     const { result } = (await res.json()) as { result?: Partner[] };
     return result?.length ? result : fallbackPartners;
@@ -106,7 +107,7 @@ export async function getPartnersPageContent(): Promise<PartnersPageContent> {
     const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'inise1vg';
     const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
     const params = new URLSearchParams({ query: '*[_type == "partnersPage" && _id == "partnersPage"][0]{heroTitle,intro[]{text,emphasis},networkLabel,networkTitle,columns[]{title,body,tags},ctaTitle,ctaLabel}' });
-    const res = await fetch(`https://${projectId}.api.sanity.io/v${API_VERSION}/data/query/${dataset}?${params}`, { cache: 'force-cache' });
+    const res = await fetch(`https://${projectId}.api.sanity.io/v${API_VERSION}/data/query/${dataset}?${params}&tag=${SANITY_BUILD_TAG}`, { cache: 'force-cache' });
     if (!res.ok) throw new Error(`Sanity query failed (${res.status})`);
     const { result: record } = (await res.json()) as { result?: Partial<PartnersPageContent> | null };
     if (!record) return fallback;

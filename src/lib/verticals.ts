@@ -1,4 +1,5 @@
 import { verticals as fallbackVerticals, type Vertical } from '@/components/verticals/data';
+import { SANITY_BUILD_TAG } from '@/lib/sanityBuildTag';
 
 // Sector pages (Sanity `verticalPage`, one per slug). The three slugs are fixed; Sanity
 // replaces their copy, figures, cards and image. Form input fields stay as built.
@@ -29,7 +30,7 @@ async function load(): Promise<Vertical[]> {
     const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'inise1vg';
     const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
     const params = new URLSearchParams({ query });
-    const res = await fetch(`https://${projectId}.api.sanity.io/v${API_VERSION}/data/query/${dataset}?${params}`, { cache: 'force-cache' });
+    const res = await fetch(`https://${projectId}.api.sanity.io/v${API_VERSION}/data/query/${dataset}?${params}&tag=${SANITY_BUILD_TAG}`, { cache: 'force-cache' });
     if (!res.ok) throw new Error(`Sanity query failed (${res.status})`);
     records = ((await res.json()) as { result?: Raw[] }).result ?? [];
   } catch {

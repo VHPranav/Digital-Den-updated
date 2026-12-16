@@ -1,3 +1,4 @@
+import { SANITY_BUILD_TAG } from '@/lib/sanityBuildTag';
 export type OpportunitiesHero = {
   sector: 'FinTech' | 'HealthTech' | 'Hospitality Tech';
   title: string;
@@ -29,7 +30,7 @@ export async function getOpportunitiesHero(): Promise<OpportunitiesHero> {
     const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'inise1vg';
     const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
     const params = new URLSearchParams({ query });
-    const res = await fetch(`https://${projectId}.api.sanity.io/v${API_VERSION}/data/query/${dataset}?${params}`, { cache: 'force-cache' });
+    const res = await fetch(`https://${projectId}.api.sanity.io/v${API_VERSION}/data/query/${dataset}?${params}&tag=${SANITY_BUILD_TAG}`, { cache: 'force-cache' });
     if (!res.ok) throw new Error(`Sanity query failed (${res.status})`);
 
     const { result } = (await res.json()) as { result?: Partial<OpportunitiesHero> | null };
@@ -127,7 +128,7 @@ export async function getOpportunitiesContent(): Promise<OpportunitiesContent> {
     const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'inise1vg';
     const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
     const params = new URLSearchParams({ query: restQuery });
-    const res = await fetch(`https://${projectId}.api.sanity.io/v${API_VERSION}/data/query/${dataset}?${params}`, { cache: 'force-cache' });
+    const res = await fetch(`https://${projectId}.api.sanity.io/v${API_VERSION}/data/query/${dataset}?${params}&tag=${SANITY_BUILD_TAG}`, { cache: 'force-cache' });
     if (res.ok) rest = ((await res.json()) as { result?: RestResult }).result || {};
   } catch { /* use fallbacks */ }
 

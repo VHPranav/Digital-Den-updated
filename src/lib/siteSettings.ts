@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { contact as defaultContact, legal as defaultLegal } from '@/lib/homeContent';
+import { SANITY_BUILD_TAG } from '@/lib/sanityBuildTag';
 
 // Site-wide settings (Sanity `siteSettings`): navigation, contact details, footer text and SEO.
 // Every value falls back to the approved copy, so an empty or missing document changes nothing.
@@ -67,7 +68,7 @@ async function load(): Promise<SiteSettings> {
     const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'inise1vg';
     const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
     const params = new URLSearchParams({ query: settingsQuery });
-    const res = await fetch(`https://${projectId}.api.sanity.io/v${API_VERSION}/data/query/${dataset}?${params}`, { cache: 'force-cache' });
+    const res = await fetch(`https://${projectId}.api.sanity.io/v${API_VERSION}/data/query/${dataset}?${params}&tag=${SANITY_BUILD_TAG}`, { cache: 'force-cache' });
     if (!res.ok) throw new Error(`Sanity query failed (${res.status})`);
     raw = ((await res.json()) as { result?: Raw | null }).result ?? null;
   } catch {

@@ -1,3 +1,4 @@
+import { SANITY_BUILD_TAG } from '@/lib/sanityBuildTag';
 import {
   internationalProjects as fallbackProjects,
   startupPrograms as fallbackPrograms,
@@ -47,7 +48,7 @@ async function querySanity<T>(query: string): Promise<T[]> {
   const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
   const token = process.env.SANITY_READ_TOKEN;
   const params = new URLSearchParams({ query });
-  const response = await fetch(`https://${projectId}.api.sanity.io/v${API_VERSION}/data/query/${dataset}?${params}`, {
+  const response = await fetch(`https://${projectId}.api.sanity.io/v${API_VERSION}/data/query/${dataset}?${params}&tag=${SANITY_BUILD_TAG}`, {
     headers: {
       accept: 'application/json',
       ...(token ? { authorization: `Bearer ${token}` } : {}),

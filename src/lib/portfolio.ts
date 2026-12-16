@@ -1,3 +1,4 @@
+import { SANITY_BUILD_TAG } from '@/lib/sanityBuildTag';
 // Digital Den portfolio startups. Sanity `portfolioStartup` documents replace this list at build
 // time. This fallback was taken from digitalden.me/startups (logos and descriptions, shortened to one
 // sentence; sectors are our first pass). Digital Den will review the final list, sectors and
@@ -46,7 +47,7 @@ export async function getPortfolioStartups(): Promise<PortfolioStartup[]> {
     const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'inise1vg';
     const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
     const params = new URLSearchParams({ query });
-    const res = await fetch(`https://${projectId}.api.sanity.io/v${API_VERSION}/data/query/${dataset}?${params}`, { cache: 'force-cache' });
+    const res = await fetch(`https://${projectId}.api.sanity.io/v${API_VERSION}/data/query/${dataset}?${params}&tag=${SANITY_BUILD_TAG}`, { cache: 'force-cache' });
     if (!res.ok) throw new Error(`Sanity query failed (${res.status})`);
     const { result } = (await res.json()) as { result?: PortfolioStartup[] };
     return result?.length ? result : fallbackStartups;
@@ -71,7 +72,7 @@ export async function getPortfolioPageContent(): Promise<PortfolioPageContent> {
     const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'inise1vg';
     const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
     const params = new URLSearchParams({ query: '*[_type == "portfolioPage" && _id == "portfolioPage"][0]{heroTitle,heroBody,closingTitle,closingCtaLabel}' });
-    const res = await fetch(`https://${projectId}.api.sanity.io/v${API_VERSION}/data/query/${dataset}?${params}`, { cache: 'force-cache' });
+    const res = await fetch(`https://${projectId}.api.sanity.io/v${API_VERSION}/data/query/${dataset}?${params}&tag=${SANITY_BUILD_TAG}`, { cache: 'force-cache' });
     if (!res.ok) throw new Error(`Sanity query failed (${res.status})`);
     const { result } = (await res.json()) as { result?: Partial<PortfolioPageContent> | null };
     const text = (key: keyof PortfolioPageContent) => result?.[key]?.trim() || fallback[key];
