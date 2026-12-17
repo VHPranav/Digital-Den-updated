@@ -66,13 +66,13 @@ const REFERENCE_PORTRAITS = [
   'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=800&q=85',
 ];
 
-function TeamGroup({ title, people, centered = false }: { title: string; people: TeamMember[]; centered?: boolean }) {
+function TeamGroup({ title, people, centered = false, threeUp = false }: { title: string; people: TeamMember[]; centered?: boolean; threeUp?: boolean }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   if (!people.length) return null;
   return (
     <div className="dd-team-group">
       <Reveal><h2 className="dd-h2 text-center font-medium">{title}</h2></Reveal>
-      <div className={centered ? 'dd-team-cards dd-team-cards-centered' : 'dd-team-cards'} onMouseLeave={() => setActiveIndex(null)}>
+      <div className={`dd-team-cards${centered || threeUp ? ' dd-team-cards-centered' : ''}${threeUp ? ' dd-team-cards-three' : ''}`} onMouseLeave={() => setActiveIndex(null)}>
         {people.map((person, i) => (
           <article key={`${person.name}-${i}`} className={`dd-team-card ${activeIndex === i ? 'is-active' : ''}`} onMouseEnter={() => setActiveIndex(i)} onFocus={() => setActiveIndex(i)} onBlur={() => setActiveIndex(null)} tabIndex={0} aria-label={`${person.name}, ${person.role}`}>
             <Image src={person.photo || REFERENCE_PORTRAITS[i % REFERENCE_PORTRAITS.length]} alt={person.photo ? person.name : 'Temporary reference portrait'} fill sizes="(max-width: 640px) 80vw, (max-width: 1024px) 45vw, 25vw" className="dd-team-portrait" />
@@ -196,7 +196,7 @@ export default function PlatformPage({ content = defaultPlatformPage }: { conten
           {/* ─── 5. TEAM ─── */}
           <section className={`${BG} relative z-10 py-24 lg:py-32`}>
             <div className="mx-auto max-w-[1480px] space-y-24 px-6 lg:space-y-32 lg:px-10">
-              <TeamGroup title={content.teamTitleOperational} people={operationalTeam} />
+              <TeamGroup title={content.teamTitleOperational} people={operationalTeam} threeUp />
               <TeamGroup title={content.teamTitleFounders} people={founders} centered />
             </div>
           </section>

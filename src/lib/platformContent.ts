@@ -45,18 +45,19 @@ export const missionVision = {
 
 export type TeamMember = { name: string; role: string; photo?: string; linkedin?: string };
 
-// Digital Den will provide the final names, roles, approved photographs and LinkedIn profiles.
-// Until then these are clearly marked layout placeholders (no photo → initials tile).
+// Transferred from the current Digital Den website (DD Team, Dec 2026), as Nina asked on
+// 16 Dec 2026. LinkedIn links only where the old site linked a personal profile.
 export const operationalTeam: TeamMember[] = [
-  { name: 'Full name', role: 'Position / role' },
-  { name: 'Full name', role: 'Position / role' },
-  { name: 'Full name', role: 'Position / role' },
-  { name: 'Full name', role: 'Position / role' },
+  { name: 'Sandra Kordic', role: 'CEO', photo: '/images/team/sandra-kordic.jpg', linkedin: 'https://www.linkedin.com/in/sandra-kordic-37ba58282/' },
+  { name: 'Anja Adamovic', role: 'Investment and Partnership Manager', photo: '/images/team/anja-adamovic.jpg', linkedin: 'https://www.linkedin.com/in/anja-adamovic/' },
+  { name: 'Nina Milic', role: 'Communication Manager', photo: '/images/team/nina-milic.jpg', linkedin: 'https://www.linkedin.com/in/nina-milic-a54b9a244/' },
+  { name: 'Bojana Tosic', role: 'Financial Manager', photo: '/images/team/bojana-tosic.jpg' },
+  { name: 'Neda Mijovic', role: 'Startup Portfolio & Program Manager', photo: '/images/team/neda-mijovic.jpg' },
 ];
 
 export const founders: TeamMember[] = [
-  { name: 'Full name', role: 'Founder' },
-  { name: 'Full name', role: 'Founder' },
+  { name: 'Darko Ivanovic', role: 'Executive Board', photo: '/images/team/darko-ivanovic.jpg', linkedin: 'https://www.linkedin.com/in/darko-ivanovic-mne/' },
+  { name: 'Nenad Novovic', role: 'Executive Board', photo: '/images/team/nenad-novovic.jpg', linkedin: 'https://www.linkedin.com/in/nenad-novovic-42657854/' },
 ];
 
 export const platformClosing = {
