@@ -10,6 +10,7 @@ import { withoutTrailingPeriod, hasActiveCall, isOfficialUrl, type OrganizationL
 const statuses: Record<ProgramStatus, { label: string; dot: string }> = {
   open: { label: 'Open', dot: 'bg-purple-300' },
   ongoing: { label: 'Ongoing', dot: 'bg-amber-200' },
+  closed: { label: 'Applications Closed', dot: 'bg-white/40' },
   past: { label: 'Past', dot: 'bg-white/40' },
 };
 
@@ -70,6 +71,7 @@ function ProgramDetails({ program, now }: { program: StartupProgram; now: number
         <div className="absolute inset-x-0 bottom-0 p-6 sm:p-10">
           <StatusBadge status={status} />
           <h3 className="mt-4 max-w-2xl text-[1.125rem] font-medium leading-snug tracking-tight">{withoutTrailingPeriod(program.title)}</h3>
+          {program.fullName && <p className="mt-1 text-white/70 text-[14px] leading-relaxed">{program.fullName}</p>}
           {program.location && <p className="mt-4 text-white/65 text-[13px] leading-relaxed">{program.location}</p>}
         </div>
       </div>
@@ -85,6 +87,12 @@ function ProgramDetails({ program, now }: { program: StartupProgram; now: number
           </div>
         )}
         <Logos title="Partners & Sponsors" logos={program.partners} />
+        {((program.funders?.length ?? 0) > 0 || program.acknowledgement) && (
+          <div className="space-y-4">
+            <Logos title="Supported by" logos={program.funders ?? []} />
+            {program.acknowledgement && <p className="max-w-2xl text-[14px] italic leading-relaxed text-white/65">{program.acknowledgement}</p>}
+          </div>
+        )}
         {program.gallery.length > 0 && (
           <div>
             <h4 className="mb-5 uppercase text-white/50 text-[1.125rem] font-medium leading-snug tracking-tight">Gallery</h4>
@@ -95,6 +103,7 @@ function ProgramDetails({ program, now }: { program: StartupProgram; now: number
         )}
         {status === 'open' && program.application && <ExternalAction href={program.application.href}>Apply Now</ExternalAction>}
         {status === 'ongoing' && <p className="text-white/45 text-[13px] leading-relaxed">Program in progress.</p>}
+        {status === 'closed' && <p className="text-white/45 text-[13px] leading-relaxed">Applications are currently closed.</p>}
         {status === 'past' && <p className="text-white/45 text-[13px] leading-relaxed">Past program · Applications closed.</p>}
       </div>
     </div>
@@ -152,6 +161,7 @@ function DetailsModal({ program, now, onClose }: { program: StartupProgram; now:
           <span className="inline-flex rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5"><StatusBadge status={status} /></span>
           {program.location && <p className="mt-6 text-[11px] uppercase tracking-[.18em] text-purple-200">{program.location}</p>}
           <h3 className="dd-h2 mt-3 font-medium">{withoutTrailingPeriod(program.title)}</h3>
+          {program.fullName && <p className="mt-2 text-[15px] text-white/70">{program.fullName}</p>}
         </div>
         <div className="program-expanded-details"><ProgramDetails program={program} now={now} /></div>
       </aside>
@@ -217,6 +227,7 @@ export default function ProgramExplorer({ programs, now }: { programs: StartupPr
                   <div className="relative mt-auto pt-6 lg:pt-10">
                     {program.location && <p className="text-[11px] uppercase tracking-[.18em] text-purple-200">{program.location}</p>}
                     <h3 className="dd-h2 mt-4 font-medium">{withoutTrailingPeriod(program.title)}</h3>
+                    {program.fullName && <p className="mt-2 text-[15px] text-white/70">{program.fullName}</p>}
                     <p className="program-stack-summary">{program.overview || 'Program details coming soon.'}</p>
                     {meta && <p className="mt-5 text-[13px] text-white/45">{meta}</p>}
                     <button type="button" onClick={() => setDetailId(program.id)} className="program-stack-action">

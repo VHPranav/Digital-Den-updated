@@ -3,7 +3,7 @@
 // Source: Digital Den's "Programs Page - updates needed" brief (October 2026).
 // Only names are approved for the program modules; do not restore the old template claims.
 
-export type ProgramStatus = 'open' | 'ongoing' | 'past';
+export type ProgramStatus = 'open' | 'ongoing' | 'closed' | 'past';
 export type ContentImage = { src: string; alt: string };
 export type OrganizationLogo = ContentImage & { name: string; href?: string };
 export type ApplicationCall = {
@@ -17,6 +17,7 @@ export type StartupProgram = {
   id: string;
   order: number;
   title: string;
+  fullName?: string; // e.g. "Montenegro Technology and Startup Bridge", shown under the short title.
   status: ProgramStatus | null; // null until DD confirms the current status.
   image: ContentImage;
   overview?: string;
@@ -26,6 +27,8 @@ export type StartupProgram = {
   audience?: string;
   benefits: string[];
   partners: OrganizationLogo[];
+  funders?: OrganizationLogo[]; // "Supported by" logos, e.g. the U.S. Department of State.
+  acknowledgement?: string; // Funding acknowledgement shown in the program details.
   gallery: ContentImage[];
   application: ApplicationCall | null;
 };
@@ -96,8 +99,27 @@ export const startupPrograms: StartupProgram[] = [
     gallery: [],
     application: null,
   },
-  { id: 'mtsb-europe', order: 20, title: 'MTSB Europe', status: null, image: { src: '/images/programs/europe.jpg', alt: 'MTSB Europe' }, benefits: [], partners: [], gallery: [], application: null },
-  { id: 'mtsb-us', order: 30, title: 'MTSB US', status: null, image: { src: '/images/programs/us.jpg', alt: 'MTSB US' }, benefits: [], partners: [], gallery: [], application: null },
+  {
+    id: 'mtsb-europe', order: 20, title: 'MTSB EU', fullName: 'Montenegro Technology and Startup Bridge Europe', status: 'closed',
+    image: { src: '/images/programs/europe.jpg', alt: 'MTSB EU' },
+    overview: "MTSB Europe is Digital Den's internationalization initiative designed to prepare startups for entry into European markets. Through structured pre-acceleration, expert mentorship and international acceleration in the Benelux region, the program connects founders with European investors, industry experts, innovation hubs and potential business partners, supporting their market readiness and international growth.",
+    location: 'Europe – Benelux (Belgium, the Netherlands and Luxembourg)',
+    format: 'Hybrid pre-acceleration and international acceleration',
+    duration: '2025–2026 | Two program editions',
+    audience: 'Early-stage technology startups with European market potential',
+    benefits: [], partners: [], gallery: [], application: null,
+  },
+  {
+    id: 'mtsb-us', order: 30, title: 'MTSB US', fullName: 'Montenegro Technology and Startup Bridge', status: 'closed',
+    image: { src: '/images/programs/us.jpg', alt: 'MTSB US' },
+    overview: 'Implemented across four consecutive cycles with the support of the U.S. Department of State and the U.S. Embassy in Montenegro, MTSB US was designed to support startups from Montenegro and the Western Balkans in accessing the U.S. market. Through international mentorship, acceleration and soft-landing programs in New York, Chicago and Maine, investor connections and soft-landing support, the initiative helped founders prepare for international expansion and establish long-term business relationships in the United States.',
+    location: 'United States',
+    format: 'Mentorship, international acceleration and soft landing',
+    duration: '2021–2025 | Four consecutive program cycles',
+    audience: 'Technology startups from Montenegro and the Western Balkans with international growth potential',
+    acknowledgement: 'Supported by the U.S. Department of State through the U.S. Embassy in Montenegro.',
+    benefits: [], partners: [], funders: [], gallery: [], application: null,
+  },
 ];
 
 // DUMMY CONTENT (layout preview only) — real project details, logos, acknowledgements and links

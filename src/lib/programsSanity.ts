@@ -12,6 +12,7 @@ const programsQuery = `*[_type == "startupProgram" && defined(title)] | order(or
   "id": slug.current,
   order,
   title,
+  fullName,
   status,
   "image": {"src": image.asset->url, "alt": coalesce(image.alt, title)},
   overview,
@@ -21,6 +22,8 @@ const programsQuery = `*[_type == "startupProgram" && defined(title)] | order(or
   audience,
   benefits,
   "partners": partners[]{name, href, "src": logo.asset->url, "alt": coalesce(logo.alt, name)},
+  "funders": funders[]{name, href, "src": logo.asset->url, "alt": coalesce(logo.alt, name)},
+  acknowledgement,
   "gallery": gallery[]{"src": asset->url, "alt": coalesce(alt, "")},
   application {href, active, opensAt, closesAt}
 }`;
@@ -77,6 +80,7 @@ function withProgramDefaults(records: ProgramRecord[]): StartupProgram[] {
       image: record.image?.src ? record.image : fallback?.image ?? { src: '/images/programs/readiness.jpg', alt: record.title ?? 'Program' },
       benefits: record.benefits ?? fallback?.benefits ?? [],
       partners: record.partners ?? fallback?.partners ?? [],
+      funders: record.funders ?? fallback?.funders ?? [],
       gallery: record.gallery ?? fallback?.gallery ?? [],
       application: record.application ?? fallback?.application ?? null,
     };
