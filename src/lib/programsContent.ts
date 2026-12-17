@@ -122,12 +122,11 @@ export const startupPrograms: StartupProgram[] = [
   },
 ];
 
-// DUMMY CONTENT (layout preview only) — real project details, logos, acknowledgements and links
-// must come from Digital Den via Sanity. Delete the preview-only projects (dummy-*) before launch.
+// Fallback only: the live projects are edited in Sanity under "European & international projects".
 export const internationalProjects: InternationalProject[] = [
   {
     id: 'bridge',
-    order: 15,
+    order: 20,
     title: 'Bridge Project',
     image: { src: '/images/programs/jordan.jpg', alt: 'Bridge Project' },
     partners: [],
@@ -150,46 +149,6 @@ export const internationalProjects: InternationalProject[] = [
     acknowledgement: 'The project is co-financed by the Governments of Czechia, Hungary, Poland and Slovakia through Visegrad Grants from the International Visegrad Fund.',
     officialUrl: 'https://www.visegradfund.org/',
     requiresFundingVisibility: true,
-  },
-  {
-    id: 'dummy-eu-bridge',
-    order: 20,
-    title: 'EU Startup Bridge',
-    status: 'ongoing',
-    period: 'Mar 2026 – Feb 2028',
-    description: 'An EU co-funded initiative helping Western Balkan startups prepare for expansion into European markets through soft-landing programs, partner matchmaking and investor days.',
-    image: { src: '/images/programs/europe.jpg', alt: 'EU Startup Bridge' },
-    partners: [{ name: 'BridgeTech', src: '/images/projects/logos/partner-bridge.svg', alt: 'BridgeTech', href: 'https://example.com' }],
-    funders: [{ name: 'Co-funded by the European Union', src: '/images/projects/logos/funder-eu.svg', alt: 'Co-funded by the European Union' }],
-    acknowledgement: 'Funded by the European Union. Views and opinions expressed are those of the author(s) only and do not necessarily reflect those of the European Union.',
-    officialUrl: 'https://example.com',
-    requiresFundingVisibility: true,
-  },
-  {
-    id: 'dummy-digital-health',
-    order: 30,
-    title: 'Digital Health Innovation Lab',
-    status: 'upcoming',
-    period: 'Starts Sep 2026',
-    description: 'A pilot program pairing health-tech startups with regional clinics and institutions to test solutions in real settings and prepare them for wider rollout.',
-    image: { src: '/images/verticals/healthtech.jpg', alt: 'Digital Health Innovation Lab' },
-    partners: [{ name: 'NorthHub', src: '/images/projects/logos/partner-north.svg', alt: 'NorthHub', href: 'https://example.com' }],
-    funders: [],
-    officialUrl: 'https://example.com',
-    requiresFundingVisibility: false,
-  },
-  {
-    id: 'dummy-tourism-tech',
-    order: 40,
-    title: 'Smart Tourism Accelerator',
-    status: 'past',
-    period: '2024 – 2025',
-    description: 'A completed accelerator that supported hospitality and travel-tech startups along the Adriatic coast with mentoring, pilots and investor introductions.',
-    image: { src: '/images/verticals/hospitality.jpg', alt: 'Smart Tourism Accelerator' },
-    partners: [{ name: 'Adria Labs', src: '/images/projects/logos/partner-adria.svg', alt: 'Adria Labs', href: 'https://example.com' }],
-    funders: [],
-    officialUrl: 'https://example.com',
-    requiresFundingVisibility: false,
   },
 ];
 
