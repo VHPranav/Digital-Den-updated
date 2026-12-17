@@ -82,7 +82,7 @@ export const startupPrograms: StartupProgram[] = [
     order: 10,
     title: 'Startup Readiness Program',
     status: 'ongoing',
-    image: { src: '/images/programs/readiness.jpg', alt: 'Startup Readiness Program' },
+    image: { src: '/images/programs/covers/startup-readiness.jpg', alt: 'Digital Den team and founders at a Startup Readiness Program event' },
     overview:
       'A structured program that helps early-stage founders validate their idea, sharpen the business model and prepare for their first investors and international partners.',
     location: 'Podgorica, Montenegro',
@@ -101,7 +101,7 @@ export const startupPrograms: StartupProgram[] = [
   },
   {
     id: 'mtsb-europe', order: 20, title: 'MTSB EU', fullName: 'Montenegro Technology and Startup Bridge Europe', status: 'closed',
-    image: { src: '/images/programs/europe.jpg', alt: 'MTSB EU' },
+    image: { src: '/images/programs/covers/mtsb-eu.jpg', alt: 'MTSB EU founders and the Digital Den team' },
     overview: "MTSB Europe is Digital Den's internationalization initiative designed to prepare startups for entry into European markets. Through structured pre-acceleration, expert mentorship and international acceleration in the Benelux region, the program connects founders with European investors, industry experts, innovation hubs and potential business partners, supporting their market readiness and international growth.",
     location: 'Europe – Benelux (Belgium, the Netherlands and Luxembourg)',
     format: 'Hybrid pre-acceleration and international acceleration',
@@ -111,7 +111,7 @@ export const startupPrograms: StartupProgram[] = [
   },
   {
     id: 'mtsb-us', order: 30, title: 'MTSB US', fullName: 'Montenegro Technology and Startup Bridge', status: 'closed',
-    image: { src: '/images/programs/us.jpg', alt: 'MTSB US' },
+    image: { src: '/images/programs/covers/mtsb-us.jpg', alt: 'MTSB US founders and the Digital Den team' },
     overview: 'Implemented across four consecutive cycles with the support of the U.S. Department of State and the U.S. Embassy in Montenegro, MTSB US was designed to support startups from Montenegro and the Western Balkans in accessing the U.S. market. Through international mentorship, acceleration and soft-landing programs in New York, Chicago and Maine, investor connections and soft-landing support, the initiative helped founders prepare for international expansion and establish long-term business relationships in the United States.',
     location: 'United States',
     format: 'Mentorship, international acceleration and soft landing',
@@ -141,7 +141,7 @@ export const internationalProjects: InternationalProject[] = [
     status: 'ongoing', // The brief confirms that the project has officially started.
     period: 'Jan 2026 – Dec 2027',
     description: 'A regional cooperation project connecting startup support organisations across the Visegrad countries and the Western Balkans to share programs, mentors and market access for founders.',
-    image: { src: '/images/opportunities/featured-poster.jpg', alt: 'Visegrad Project' },
+    image: { src: '/images/programs/covers/visegrad.jpg', alt: 'Ideas Beyond Borders: V4 Project Generation Labs for the Western Balkans' },
     partners: [
       { name: 'NorthHub', src: '/images/projects/logos/partner-north.svg', alt: 'NorthHub', href: 'https://example.com' },
       { name: 'Adria Labs', src: '/images/projects/logos/partner-adria.svg', alt: 'Adria Labs', href: 'https://example.com' },
